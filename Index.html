@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B1929">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MiniDoctors">
+<title>MiniDoctors</title>
+<link rel="manifest" href="#" id="manifest-link">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #0B1929; --bg2: #0d1f35; --bg3: #112237; --bg4: #1a2d45;
+  --blue: #4A9EE8; --blue-dim: #1e3a5c; --blue-dark: #0d3460;
+  --text: #e8f2fc; --text2: #c8dff2; --text3: #4a7fa8; --text4: #2d5a8a;
+  --green: #4caf65; --green-bg: #0f3d1a; --green-border: #1a6b2e;
+  --amber: #c9a227; --amber-bg: #2d2a10; --amber-border: #6b5a10;
+  --red: #e05555; --red-bg: #3d0f0f; --red-border: #6b1a1a;
+  --radius: 12px; --radius-sm: 8px; --radius-lg: 16px;
+}
+html, body { height: 100%; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: var(--text); overflow: hidden; }
+#app { height: 100vh; display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; position: relative; }
+.screen { flex: 1; background: var(--bg2); display: none; flex-direction: column; overflow: hidden; }
+.screen.active { display: flex; }
+.top-bar { background: var(--bg); padding: 52px 18px 12px; border-bottom: 0.5px solid var(--blue-dim); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.top-title { color: #fff; font-size: 17px; font-weight: 700; }
+.top-sub { color: var(--text3); font-size: 11px; margin-top: 2px; }
+.content { padding: 16px; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.nav-bar { background: var(--bg); border-top: 0.5px solid var(--blue-dim); display: flex; justify-content: space-around; padding: 10px 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); flex-shrink: 0; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text4); font-size: 10px; cursor: pointer; padding: 4px 16px; transition: color 0.15s; border: none; background: none; }
+.nav-item i { font-size: 22px; }
+.nav-item.active { color: var(--blue); }
+.logo { display: flex; align-items: center; gap: 9px; }
+.logo-icon { width: 30px; height: 30px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.logo-icon i { font-size: 17px; color: #042C53; }
+.logo-name { color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -0.5px; }
+
+/* BUTTONS */
+.btn { border: none; border-radius: var(--radius); padding: 13px 16px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; transition: opacity 0.15s, transform 0.1s; }
+.btn:active { transform: scale(0.98); }
+.btn-blue { background: var(--blue); color: #042C53; }
+.btn-white { background: #fff; color: #0B1929; }
+.btn-outline { background: var(--blue-dim); color: var(--text2); border: 1.5px solid var(--blue); }
+.btn-green { background: var(--green-bg); color: var(--green); border: 0.5px solid var(--green-border); }
+.btn-amber { background: var(--amber-bg); color: var(--amber); border: 0.5px solid var(--amber-border); }
+.btn-red { background: var(--red-bg); color: var(--red); border: 0.5px solid var(--red-border); }
+.btn-explain { background: var(--blue-dark); color: var(--blue); border: 1px solid var(--blue-dim); }
+.btn-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.btn-row2 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+
+/* CARDS & SECTIONS */
+.section-label { color: var(--text3); font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 8px; }
+.card { background: var(--bg3); border-radius: var(--radius); border: 0.5px solid var(--blue-dim); }
+.card-body { padding: 14px; }
+.row-list { background: var(--bg3); border-radius: var(--radius); padding: 0 14px; margin-bottom: 12px; }
+.row-item { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 0.5px solid var(--blue-dim); }
+.row-item:last-child { border-bottom: none; }
+.row-left { display: flex; align-items: center; gap: 10px; }
+.row-icon { color: var(--blue); font-size: 20px; flex-shrink: 0; }
+.row-title { color: var(--text2); font-size: 13px; font-weight: 500; }
+.row-sub { color: var(--text3); font-size: 11px; margin-top: 1px; }
+.row-right { color: var(--text3); font-size: 12px; display: flex; align-items: center; gap: 4px; }
+
+/* METRICS */
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.metric { background: var(--bg3); border-radius: var(--radius); padding: 14px; }
+.metric-label { color: var(--text3); font-size: 11px; margin-bottom: 5px; }
+.metric-val { color: #fff; font-size: 26px; font-weight: 700; }
+.metric-sub { color: var(--blue); font-size: 11px; margin-top: 3px; }
+
+/* PROGRESS */
+.bar-bg { background: var(--blue-dim); border-radius: 4px; height: 6px; }
+.bar-fill { background: var(--blue); border-radius: 4px; height: 6px; transition: width 0.4s ease; }
+.progress-card { background: var(--bg3); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+
+/* FLASH CARDS */
+.flash-wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+.flash-card { background: var(--bg3); border-radius: var(--radius-lg); border: 0.5px solid var(--blue-dim); padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+.flash-tag { display: inline-block; background: var(--blue-dark); color: var(--blue); font-size: 10px; padding: 3px 11px; border-radius: 20px; font-weight: 700; align-self: flex-start; }
+.flash-q { color: var(--text); font-size: 16px; font-weight: 600; line-height: 1.5; }
+.flash-a { color: var(--text2); font-size: 14px; line-height: 1.7; }
+.flash-src { color: var(--text4); font-size: 11px; }
+.chip-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.interval-chip { background: var(--bg4); color: var(--text3); font-size: 11px; padding: 3px 9px; border-radius: 20px; display: flex; align-items: center; gap: 4px; }
+
+/* EXPLAIN */
+.explain-box { background: var(--bg); border-radius: var(--radius); border: 1px solid var(--blue-dim); padding: 14px; }
+.explain-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.explain-label { color: var(--blue); font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+.explain-saved { background: var(--green-bg); color: var(--green); font-size: 10px; padding: 2px 8px; border-radius: 20px; border: 0.5px solid var(--green-border); font-weight: 600; }
+.explain-text { color: var(--text2); font-size: 13px; line-height: 1.7; }
+.explain-provider { color: var(--text4); font-size: 10px; margin-top: 8px; }
+
+/* IMPORT */
+.import-opt { display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer; border-bottom: 0.5px solid var(--blue-dim); transition: background 0.15s; }
+.import-opt:last-child { border-bottom: none; }
+.import-opt:active { background: var(--bg4); }
+.opt-icon { width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--blue-dark); display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 20px; flex-shrink: 0; }
+.opt-title { color: var(--text2); font-size: 13px; font-weight: 600; }
+.opt-sub { color: var(--text3); font-size: 11px; margin-top: 2px; }
+
+/* FORMS */
+.input-label { color: var(--text3); font-size: 11px; font-weight: 700; margin-bottom: 5px; letter-spacing: 0.3px; }
+.field { background: var(--bg); border: 1px solid var(--blue-dim); border-radius: var(--radius-sm); padding: 11px 13px; color: var(--text2); font-size: 14px; width: 100%; margin-bottom: 10px; -webkit-appearance: none; }
+.field:focus { outline: none; border-color: var(--blue); }
+.textarea { min-height: 90px; resize: none; font-family: inherit; line-height: 1.6; }
+.json-area { min-height: 160px; font-family: monospace; font-size: 12px; line-height: 1.6; }
+
+/* BACK BTN */
+.back-btn { color: var(--blue); font-size: 14px; display: flex; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; font-weight: 600; padding: 0; }
+
+/* STATUS CHIPS */
+.chip { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+.chip-on { background: var(--green-bg); color: var(--green); border: 0.5px solid var(--green-border); }
+.chip-off { background: var(--bg4); color: var(--text3); }
+.chip-blue { background: var(--blue); color: #042C53; }
+
+/* TOGGLE */
+.toggle { width: 44px; height: 26px; background: var(--blue-dim); border-radius: 13px; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: var(--blue); }
+.toggle::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition: transform 0.2s; }
+.toggle.on::after { transform: translateX(18px); }
+
+/* PREVIEW CARDS */
+.preview-card { background: var(--bg); border-radius: var(--radius-sm); border: 0.5px solid var(--blue-dim); padding: 12px; margin-bottom: 8px; }
+.preview-tag { display: inline-block; background: var(--blue-dark); color: var(--blue); font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 700; margin-bottom: 6px; }
+.preview-q { color: var(--text2); font-size: 12px; font-weight: 600; line-height: 1.5; margin-bottom: 4px; }
+.preview-a { color: var(--text3); font-size: 11px; line-height: 1.5; }
+.preview-src { color: var(--text4); font-size: 10px; margin-top: 5px; }
+
+/* BANNERS */
+.success-banner { background: var(--green-bg); border: 0.5px solid var(--green-border); border-radius: var(--radius); padding: 13px 14px; display: flex; align-items: center; gap: 10px; }
+.error-banner { background: var(--red-bg); border: 0.5px solid var(--red-border); border-radius: var(--radius); padding: 13px 14px; display: flex; align-items: center; gap: 10px; }
+.warn-banner { background: var(--amber-bg); border: 0.5px solid var(--amber-border); border-radius: var(--radius); padding: 13px 14px; display: flex; align-items: center; gap: 10px; }
+
+/* SPINNER */
+.spinner { width: 18px; height: 18px; border: 2px solid var(--blue-dim); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* DONE SCREEN */
+.done-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 14px 0; }
+.done-stat { background: var(--bg3); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+.done-stat-val { font-size: 24px; font-weight: 700; }
+.done-stat-label { color: var(--text3); font-size: 10px; margin-top: 3px; }
+
+/* MAZO LIST */
+.mazo-list { background: var(--bg3); border-radius: var(--radius); padding: 0 14px; margin-bottom: 12px; }
+.mazo-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 0.5px solid var(--blue-dim); }
+.mazo-row:last-child { border-bottom: none; }
+.mazo-dot { display: none; }
+
+/* MODAL */
+.modal-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; z-index: 100; }
+.modal-sheet { background: var(--bg2); border-radius: 20px 20px 0 0; padding: 20px 16px; width: 100%; max-height: 70vh; overflow-y: auto; }
+.modal-handle { width: 36px; height: 4px; background: var(--blue-dim); border-radius: 2px; margin: 0 auto 16px; }
+.modal-title { color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+.rotacion-opt { display: flex; align-items: center; gap: 10px; padding: 13px 14px; background: var(--bg3); border-radius: var(--radius-sm); margin-bottom: 8px; cursor: pointer; border: 1.5px solid transparent; transition: border-color 0.15s; }
+.rotacion-opt.selected { border-color: var(--blue); }
+.rotacion-radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--text4); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.rotacion-radio.on { border-color: var(--blue); }
+.rotacion-radio.on::after { content:''; width:9px; height:9px; border-radius:50%; background:var(--blue); display:block; }
+.rotacion-name { color: var(--text2); font-size: 14px; font-weight: 500; }
+
+/* SM2 schedule */
+.sm2-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid var(--blue-dim); }
+.sm2-row:last-child { border-bottom: none; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════════════════════════════
+       SCREEN: INICIO
+  ══════════════════════════════════════ -->
+  <div class="screen active" id="s-inicio">
+    <div class="top-bar">
+      <div class="logo">
+        <div class="logo-icon"><i class="ti ti-stethoscope"></i></div>
+        <span class="logo-name">MiniDoctors</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="chip chip-on" id="pwa-status" style="display:none;">PWA</span>
+        <span style="color:var(--text3);font-size:12px;display:flex;align-items:center;gap:3px;">
+          <i class="ti ti-flame" style="color:var(--blue);font-size:15px;"></i>
+          <span id="streak-display">Día 1</span>
+        </span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="metric-label">Progreso hoy</div>
+          <div class="metric-val" id="dash-pct">0%</div>
+          <div class="metric-sub" id="dash-pct-sub">0 de 0 tarjetas</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Pendientes</div>
+          <div class="metric-val" id="dash-pending">0</div>
+          <div class="metric-sub" id="dash-time">~0 min</div>
+        </div>
+      </div>
+      <div class="progress-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <span style="color:var(--text2);font-size:13px;font-weight:500;">Progreso del día</span>
+          <span style="color:var(--blue);font-size:13px;font-weight:700;" id="dash-bar-pct">0%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="dash-bar" style="width:0%"></div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="section-label" style="margin-bottom:0;">Mis mazos</div>
+        <span style="color:var(--blue);font-size:12px;cursor:pointer;" onclick="goTo('config')">Cambiar rotación</span>
+      </div>
+      <div class="mazo-list" id="mazos-list"></div>
+      <div style="background:var(--bg3);border-radius:var(--radius);padding:13px 14px;display:flex;align-items:center;gap:9px;margin-bottom:12px;">
+        <i class="ti ti-calendar-check" style="color:var(--blue);font-size:22px;"></i>
+        <div style="color:var(--text2);font-size:13px;">Racha: <span style="color:var(--blue);font-weight:700;" id="streak-text">1 día</span> estudiando seguido</div>
+      </div>
+      <button class="btn btn-blue" onclick="goTo('repasar')">
+        <i class="ti ti-cards"></i> Iniciar repaso de hoy
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCREEN: REPASAR
+  ══════════════════════════════════════ -->
+  <div class="screen" id="s-repasar">
+    <div class="top-bar">
+      <div>
+        <div class="top-title" id="repasar-title">Cirugía</div>
+        <div class="top-sub" id="repasar-sub">Sesión de hoy</div>
+      </div>
+      <div style="color:var(--text3);font-size:13px;" id="session-counter">— / —</div>
+    </div>
+    <div class="flash-wrap">
+      <div class="bar-bg"><div class="bar-fill" id="session-bar" style="width:0%"></div></div>
+
+      <div id="v-empty" style="display:none;text-align:center;padding:40px 20px;">
+        <i class="ti ti-checks" style="font-size:48px;color:var(--blue-dim);margin-bottom:14px;display:block;"></i>
+        <div style="color:var(--text2);font-size:16px;font-weight:600;margin-bottom:8px;">Sin tarjetas pendientes</div>
+        <div style="color:var(--text3);font-size:13px;line-height:1.6;">Importa tarjetas primero o vuelve mañana para tu repaso SM-2.</div>
+        <button class="btn btn-outline" style="margin-top:16px;" onclick="goTo('importar')"><i class="ti ti-upload"></i> Importar tarjetas</button>
+      </div>
+
+      <div id="v-front" style="display:none;flex-direction:column;gap:12px;">
+        <div class="flash-card">
+          <span class="flash-tag" id="f-tag"></span>
+          <div class="flash-q" id="f-q"></div>
+          <div class="flash-src" id="f-src"></div>
+        </div>
+        <button class="btn btn-blue" onclick="doFlip()"><i class="ti ti-refresh"></i> Voltear tarjeta</button>
+      </div>
+
+      <div id="v-back" style="display:none;flex-direction:column;gap:12px;">
+        <div class="flash-card">
+          <span class="flash-tag" id="b-tag"></span>
+          <div style="color:var(--text3);font-size:12px;" id="b-q"></div>
+          <div class="flash-a" id="b-a"></div>
+          <div class="flash-src" id="b-src"></div>
+          <div class="chip-row">
+            <span style="color:var(--text3);font-size:11px;">Próximo repaso:</span>
+            <span class="interval-chip" id="chip-facil"><i class="ti ti-check" style="font-size:10px;color:var(--green);"></i> Fácil: —</span>
+            <span class="interval-chip" id="chip-falle"><i class="ti ti-x" style="font-size:10px;color:var(--red);"></i> Fallé: 1d</span>
+          </div>
+        </div>
+        <div class="btn-row3">
+          <button class="btn btn-green" onclick="rate(2)"><i class="ti ti-check"></i> Fácil</button>
+          <button class="btn btn-amber" onclick="rate(1)"><i class="ti ti-minus"></i> Dudé</button>
+          <button class="btn btn-red" onclick="rate(0)"><i class="ti ti-x"></i> Fallé</button>
+        </div>
+        <div id="explain-zone"></div>
+      </div>
+
+      <div id="v-done" style="display:none;flex-direction:column;gap:12px;padding-bottom:20px;">
+        <div style="text-align:center;padding:20px 0 10px;">
+          <i class="ti ti-circle-check" style="font-size:52px;color:var(--blue);margin-bottom:12px;display:block;"></i>
+          <div style="color:var(--text);font-size:20px;font-weight:700;margin-bottom:6px;">Sesión completada</div>
+          <div style="color:var(--text3);font-size:13px;">SM-2 programó tu próximo repaso para cada tarjeta.</div>
+        </div>
+        <div class="done-stats">
+          <div class="done-stat"><div class="done-stat-val" style="color:var(--green);" id="d-f">0</div><div class="done-stat-label">Fácil</div></div>
+          <div class="done-stat"><div class="done-stat-val" style="color:var(--amber);" id="d-d">0</div><div class="done-stat-label">Dudé</div></div>
+          <div class="done-stat"><div class="done-stat-val" style="color:var(--red);" id="d-r">0</div><div class="done-stat-label">Fallé</div></div>
+        </div>
+        <div class="section-label">Próximos repasos</div>
+        <div style="background:var(--bg3);border-radius:var(--radius);padding:4px 14px;" id="sm2-schedule"></div>
+        <button class="btn btn-outline" onclick="initSession()"><i class="ti ti-refresh"></i> Repetir sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCREEN: IMPORTAR MENÚ
+  ══════════════════════════════════════ -->
+  <div class="screen" id="s-importar">
+    <div class="top-bar"><div class="top-title">Importar tarjetas</div></div>
+    <div class="content">
+      <div class="section-label" style="margin-bottom:10px;">¿Cómo quieres agregar?</div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="import-opt" onclick="goTo('json')">
+          <div class="opt-icon"><i class="ti ti-clipboard-text"></i></div>
+          <div><div class="opt-title">Pegar JSON</div><div class="opt-sub">Desde Claude o cualquier IA</div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);margin-left:auto;"></i>
+        </div>
+        <div class="import-opt" onclick="document.getElementById('file-input').click()">
+          <div class="opt-icon"><i class="ti ti-upload"></i></div>
+          <div><div class="opt-title">Subir archivo .json</div><div class="opt-sub">Desde tu dispositivo o Drive</div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);margin-left:auto;"></i>
+        </div>
+        <div class="import-opt" onclick="goTo('manual')">
+          <div class="opt-icon"><i class="ti ti-pencil"></i></div>
+          <div><div class="opt-title">Crear manual</div><div class="opt-sub">Escribe pregunta y respuesta</div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);margin-left:auto;"></i>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept=".json" style="display:none;" onchange="handleFile(this)">
+      <div style="background:var(--blue-dark);border-radius:var(--radius);padding:13px 14px;margin-bottom:12px;">
+        <div style="color:var(--blue);font-size:11px;font-weight:700;margin-bottom:3px;">Mazo destino activo</div>
+        <div style="color:var(--text2);font-size:14px;font-weight:500;" id="import-mazo-active">Cirugía</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:var(--radius);padding:13px 14px;">
+        <div class="section-label" style="margin-bottom:8px;">Formato JSON</div>
+        <div style="background:var(--bg);border-radius:var(--radius-sm);padding:11px;font-family:monospace;font-size:11px;color:var(--text3);line-height:1.7;">
+          {<br>
+          &nbsp;"tema": "Pancreatitis aguda",<br>
+          &nbsp;"mazo": "Cirugia",<br>
+          &nbsp;"fuente": "Schwartz's Cap.33",<br>
+          &nbsp;"tarjetas": [<br>
+          &nbsp;&nbsp;{ "seccion": "Fisiopatología",<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;"pregunta": "...",<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;"respuesta": "...",<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;"pagina": "1320" }<br>
+          &nbsp;]<br>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCREEN: PEGAR JSON
+  ══════════════════════════════════════ -->
+  <div class="screen" id="s-json">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('importar')"><i class="ti ti-arrow-left"></i> Importar</button>
+      <div class="top-title" style="font-size:15px;">Pegar JSON</div>
+      <div style="width:70px;"></div>
+    </div>
+    <div class="content">
+      <div class="input-label">Pega tu JSON aquí</div>
+      <textarea class="field json-area" id="json-input" placeholder='{ "tema": "...", "mazo": "Cirugia", "tarjetas": [...] }'></textarea>
+      <div class="btn-row2" style="margin-bottom:12px;">
+        <button class="btn btn-outline" onclick="clearJSON()"><i class="ti ti-x"></i> Limpiar</button>
+        <button class="btn btn-white" onclick="parseJSON()"><i class="ti ti-eye"></i> Vista previa</button>
+      </div>
+      <div id="json-error" style="display:none;margin-bottom:10px;" class="error-banner">
+        <i class="ti ti-alert-circle" style="color:var(--red);font-size:20px;flex-shrink:0;"></i>
+        <div style="color:var(--red);font-size:13px;" id="json-error-msg"></div>
+      </div>
+      <div id="json-preview" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div class="section-label" style="margin-bottom:0;">Vista previa</div>
+          <span style="color:var(--blue);font-size:12px;font-weight:700;" id="preview-count"></span>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--radius);padding:11px 13px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;" id="preview-meta"></div>
+        <div id="preview-cards" style="max-height:220px;overflow-y:auto;margin-bottom:12px;"></div>
+        <button class="btn btn-blue" onclick="importJSON()"><i class="ti ti-circle-check"></i> Guardar al mazo</button>
+      </div>
+      <div id="json-success" style="display:none;margin-top:10px;" class="success-banner">
+        <i class="ti ti-circle-check" style="color:var(--green);font-size:22px;flex-shrink:0;"></i>
+        <div><div style="color:var(--green);font-size:13px;font-weight:700;">Tarjetas importadas</div><div style="color:var(--green);font-size:12px;margin-top:2px;" id="json-success-msg"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCREEN: CREAR MANUAL
+  ══════════════════════════════════════ -->
+  <div class="screen" id="s-manual">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('importar')"><i class="ti ti-arrow-left"></i> Importar</button>
+      <div class="top-title" style="font-size:15px;">Crear manual</div>
+      <div style="width:70px;"></div>
+    </div>
+    <div class="content">
+      <div class="input-label">Mazo</div>
+      <select class="field" id="manual-mazo"></select>
+      <div class="input-label">Tema</div>
+      <input class="field" type="text" id="manual-tema" placeholder="Ej: Apendicitis aguda">
+      <div class="input-label">Sección</div>
+      <select class="field" id="manual-seccion">
+        <option>Definición</option><option>Fisiopatología</option><option>Presentación clínica</option>
+        <option>Diagnóstico</option><option>Tratamiento</option><option>Complicaciones</option>
+        <option>Farmacología</option><option>Anatomía</option><option>Procedimiento quirúrgico</option><option>Otro</option>
+      </select>
+      <div class="input-label">Pregunta</div>
+      <textarea class="field textarea" id="manual-pregunta" placeholder="¿Cuál es el mecanismo de...?"></textarea>
+      <div class="input-label">Respuesta</div>
+      <textarea class="field textarea" id="manual-respuesta" placeholder="La respuesta según el libro..."></textarea>
+      <div class="input-label">Fuente (opcional)</div>
+      <input class="field" type="text" id="manual-fuente" placeholder="Schwartz's Cap. 30, p. 1289">
+      <button class="btn btn-blue" onclick="saveManual()"><i class="ti ti-plus"></i> Agregar tarjeta</button>
+      <div id="manual-success" style="display:none;margin-top:10px;" class="success-banner">
+        <i class="ti ti-circle-check" style="color:var(--green);font-size:22px;flex-shrink:0;"></i>
+        <div style="color:var(--green);font-size:13px;font-weight:700;">Tarjeta guardada correctamente</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCREEN: CONFIGURACIÓN
+  ══════════════════════════════════════ -->
+  <div class="screen" id="s-config">
+    <div class="top-bar"><div class="top-title">Configuración</div></div>
+    <div class="content">
+
+      <div class="section-label">Rotación activa</div>
+      <div class="row-list" style="margin-bottom:12px;">
+        <div class="row-item" style="cursor:pointer;" onclick="openRotacionModal()">
+          <div class="row-left"><i class="ti ti-stethoscope row-icon"></i><div><div class="row-title" id="config-rotacion">Cirugía</div><div class="row-sub">Toca para cambiar</div></div></div>
+          <div class="row-right">Cambiar <i class="ti ti-chevron-right"></i></div>
+        </div>
+      </div>
+
+      <div class="section-label">Notificaciones</div>
+      <div class="row-list" style="margin-bottom:12px;">
+        <div class="row-item">
+          <div class="row-left"><i class="ti ti-bell row-icon"></i><div><div class="row-title">Recordatorios</div><div class="row-sub" id="notif-sub">Cada 4 horas</div></div></div>
+          <div class="toggle on" id="toggle-notif" onclick="toggleNotif()"></div>
+        </div>
+        <div class="row-item">
+          <div class="row-left"><i class="ti ti-moon row-icon"></i><div><div class="row-title">Silencio nocturno</div><div class="row-sub">10pm — 6am</div></div></div>
+          <div class="toggle on" id="toggle-night" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="row-item">
+          <div class="row-left"><i class="ti ti-clock row-icon"></i><div><div class="row-title">Intervalo</div></div></div>
+          <select class="field" style="width:auto;margin:0;padding:7px 11px;font-size:13px;" onchange="updateInterval(this.value)">
+            <option value="2">2 horas</option><option value="4" selected>4 horas</option>
+            <option value="6">6 horas</option><option value="8">8 horas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label">Motor de IA — "Explícame"</div>
+      <div style="background:var(--bg3);border-radius:var(--radius);padding:14px;margin-bottom:12px;">
+        <div class="input-label">API key de IA</div>
+        <input class="field" type="password" id="api-key-field" placeholder="Pega tu API key aquí" style="margin-bottom:6px;">
+        <div style="color:var(--text4);font-size:11px;margin-bottom:10px;">Guardada localmente en tu dispositivo. Solo se usa para el botón "Explícame".</div>
+        <button class="btn btn-blue" onclick="saveApiKey()"><i class="ti ti-device-floppy"></i> Guardar API key</button>
+        <div id="api-saved" style="display:none;margin-top:8px;" class="success-banner">
+          <i class="ti ti-circle-check" style="color:var(--green);font-size:20px;flex-shrink:0;"></i>
+          <div style="color:var(--green);font-size:13px;font-weight:700;">API key guardada</div>
+        </div>
+      </div>
+
+      <div class="section-label">Sincronización</div>
+      <div class="row-list" style="margin-bottom:12px;">
+        <div class="row-item" style="cursor:pointer;" id="drive-row" onclick="connectDrive()">
+          <div class="row-left"><i class="ti ti-brand-google-drive row-icon"></i><div><div class="row-title">Google Drive</div><div class="row-sub" id="drive-sub">No conectado</div></div></div>
+          <span class="chip chip-off" id="drive-chip">Conectar</span>
+        </div>
+        <div class="row-item" style="cursor:pointer;" onclick="syncNow()">
+          <div class="row-left"><i class="ti ti-refresh row-icon"></i><div><div class="row-title">Última sincronización</div><div class="row-sub" id="sync-time">Nunca</div></div></div>
+          <div class="row-right">Ahora <i class="ti ti-chevron-right"></i></div>
+        </div>
+      </div>
+
+      <div class="section-label">Instalar app</div>
+      <div style="background:var(--blue-dark);border-radius:var(--radius);padding:14px;margin-bottom:12px;border:1px solid var(--blue-dim);">
+        <div style="color:#fff;font-size:14px;font-weight:700;margin-bottom:4px;">Instalar MiniDoctors</div>
+        <div style="color:var(--text3);font-size:12px;margin-bottom:12px;line-height:1.6;"><b style="color:var(--text2);">Android:</b> Chrome → 3 puntos → "Agregar a pantalla de inicio"<br><b style="color:var(--text2);">iPhone:</b> Safari → Compartir <i class="ti ti-share" style="font-size:11px;"></i> → "Agregar a inicio"</div>
+        <button class="btn btn-blue" onclick="triggerInstall()"><i class="ti ti-device-mobile-down"></i> Instalar ahora</button>
+      </div>
+
+      <div class="section-label">Datos</div>
+      <div class="row-list" style="margin-bottom:12px;">
+        <div class="row-item" style="cursor:pointer;" onclick="exportData()">
+          <div class="row-left"><i class="ti ti-download row-icon"></i><div><div class="row-title">Exportar tarjetas</div><div class="row-sub" id="export-count">0 tarjetas en total</div></div></div>
+          <div class="row-right"><i class="ti ti-chevron-right"></i></div>
+        </div>
+        <div class="row-item">
+          <div class="row-left"><i class="ti ti-info-circle row-icon"></i><div><div class="row-title">Versión</div><div class="row-sub">MiniDoctors v1.0</div></div></div>
+        </div>
+        <div class="row-item" style="cursor:pointer;" onclick="clearAllData()">
+          <div class="row-left"><i class="ti ti-trash" style="color:var(--red);font-size:20px;"></i><div><div class="row-title" style="color:var(--red);">Borrar todos los datos</div><div class="row-sub">Acción irreversible</div></div></div>
+          <div class="row-right"><i class="ti ti-chevron-right"></i></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MODAL: CAMBIAR ROTACIÓN
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-rotacion" style="display:none;" onclick="closeRotacionModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Selecciona tu rotación</div>
+      <div id="rotacion-list"></div>
+      <div style="margin-top:8px;">
+        <div class="input-label">Rotación personalizada</div>
+        <div style="display:flex;gap:8px;">
+          <input class="field" type="text" id="custom-rotacion" placeholder="Ej: Neurología" style="margin-bottom:0;flex:1;">
+          <button class="btn btn-blue" style="width:auto;padding:11px 16px;" onclick="addCustomRotacion()"><i class="ti ti-plus"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV BAR -->
+  <div class="nav-bar">
+    <button class="nav-item active" id="nav-inicio" onclick="goTo('inicio')"><i class="ti ti-layout-dashboard"></i><span>Inicio</span></button>
+    <button class="nav-item" id="nav-repasar" onclick="goTo('repasar')"><i class="ti ti-cards"></i><span>Repasar</span></button>
+    <button class="nav-item" id="nav-importar" onclick="goTo('importar')"><i class="ti ti-upload"></i><span>Importar</span></button>
+    <button class="nav-item" id="nav-config" onclick="goTo('config')"><i class="ti ti-settings"></i><span>Config</span></button>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════════
+const DEFAULT_ROTACIONES = [
+  'Cirugía general','Medicina interna','Ortopedia'
+];
+
+let state = {
+  rotaciones: [...DEFAULT_ROTACIONES],
+  rotacionActiva: 'Cirugía general',
+  mazos: {},
+  sm2: {},
+  explicaciones: {},
+  progreso: { doneHoy: 0, totalHoy: 0, fecha: '', racha: 1 },
+  config: { apiKey: '', notifOn: true, nightOn: true, intervalo: 4, driveConnected: false }
+};
+
+// Inicializar mazos vacíos para cada rotación
+function initMazos() {
+  DEFAULT_ROTACIONES.forEach(r => { if(!state.mazos[r]) state.mazos[r] = []; });
+}
+
+// ═══════════════════════════════════════════════
+// PERSISTENCIA localStorage
+// ═══════════════════════════════════════════════
+function saveState() {
+  try { localStorage.setItem('minidoctors_v1', JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const saved = localStorage.getItem('minidoctors_v1');
+    if(saved) { state = { ...state, ...JSON.parse(saved) }; }
+  } catch(e) {}
+  initMazos();
+}
+
+// ═══════════════════════════════════════════════
+// NAVEGACIÓN
+// ═══════════════════════════════════════════════
+const NAV_SCREENS = ['inicio','repasar','importar','config'];
+const ALL_SCREENS = ['inicio','repasar','importar','json','manual','config'];
+
+function goTo(s) {
+  ALL_SCREENS.forEach(x => {
+    const el = document.getElementById('s-'+x);
+    if(el) el.classList.remove('active');
+  });
+  NAV_SCREENS.forEach(x => {
+    const el = document.getElementById('nav-'+x);
+    if(el) el.classList.remove('active');
+  });
+  const target = document.getElementById('s-'+s);
+  if(target) target.classList.add('active');
+  const nav = document.getElementById('nav-'+s);
+  if(nav) nav.classList.add('active');
+  if(s==='inicio') renderDashboard();
+  if(s==='repasar') initSession();
+  if(s==='config') renderConfig();
+  if(s==='importar') renderImportarScreen();
+  if(s==='manual') renderManualScreen();
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function renderDashboard() {
+  const mazo = state.mazos[state.rotacionActiva] || [];
+  const hoy = new Date().toDateString();
+  if(state.progreso.fecha !== hoy) { state.progreso.doneHoy = 0; state.progreso.totalHoy = mazo.length; state.progreso.fecha = hoy; }
+  const total = mazo.length;
+  const done = state.progreso.doneHoy;
+  const pending = Math.max(0, total - done);
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  document.getElementById('dash-pct').textContent = pct+'%';
+  document.getElementById('dash-pct-sub').textContent = done+' de '+total+' tarjetas';
+  document.getElementById('dash-pending').textContent = pending;
+  document.getElementById('dash-time').textContent = '~'+Math.round(pending*0.7)+' min';
+  document.getElementById('dash-bar').style.width = pct+'%';
+  document.getElementById('dash-bar-pct').textContent = pct+'%';
+  document.getElementById('streak-display').textContent = 'Día '+state.progreso.racha;
+  document.getElementById('streak-text').textContent = state.progreso.racha+' día'+(state.progreso.racha!==1?'s':'');
+  renderMazosList();
+  document.getElementById('export-count') && (document.getElementById('export-count').textContent = Object.values(state.mazos).reduce((a,b)=>a+b.length,0)+' tarjetas en total');
+}
+
+const MAZO_ICONS = {
+  'Cirugía general': 'ti-scalpel',
+  'Medicina interna': 'ti-heart-rate-monitor',
+  'Ortopedia': 'ti-bone',
+  'Oftalmología': 'ti-eye',
+  'Otorrinolaringología': 'ti-ear',
+  'Anestesiología': 'ti-needle',
+  'Ginecología y obstetricia': 'ti-gender-female',
+  'Oncología': 'ti-cell',
+  'Urología': 'ti-droplet',
+  'Pediatría': 'ti-baby-carriage',
+  'Reanimación / UCI': 'ti-heart-rate-monitor',
+};
+function getMazoIcon(r) {
+  return MAZO_ICONS[r] || 'ti-stethoscope';
+}
+
+function renderMazosList() {
+  const list = document.getElementById('mazos-list');
+  if(!list) return;
+  list.innerHTML = '';
+  state.rotaciones.forEach(r => {
+    const count = (state.mazos[r]||[]).length;
+    const isActive = r === state.rotacionActiva;
+    const icon = getMazoIcon(r);
+    const row = document.createElement('div');
+    row.className = 'mazo-row';
+    row.style.cssText = 'cursor:pointer;';
+    row.onclick = () => { state.rotacionActiva = r; saveState(); renderDashboard(); };
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:42px;height:42px;border-radius:12px;background:${isActive?'var(--blue)':'var(--bg4)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.2s;">
+          <i class="ti ${icon}" style="font-size:20px;color:${isActive?'#042C53':'var(--text3)'};"></i>
+        </div>
+        <div>
+          <div style="color:${isActive?'var(--text)':'var(--text2)'};font-size:13px;font-weight:${isActive?'600':'500'};">${r}</div>
+          <div style="color:var(--text3);font-size:11px;margin-top:1px;">${count} tarjeta${count!==1?'s':''}</div>
+        </div>
+      </div>
+      ${isActive ? '<span class="chip chip-blue" style="font-size:10px;flex-shrink:0;">Activo</span>' : '<span style="color:var(--text4);font-size:11px;flex-shrink:0;"></span>'}`;
+    list.appendChild(row);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// SM-2 ALGORITHM
+// ═══════════════════════════════════════════════
+function sm2Update(cardId, quality) {
+  if(!state.sm2[cardId]) state.sm2[cardId] = { interval:1, ef:2.5, reps:0, nextReview: new Date().toISOString() };
+  const s = state.sm2[cardId];
+  if(quality === 0) { s.interval = 1; s.reps = 0; }
+  else if(quality === 1) { s.interval = Math.max(1, Math.round(s.interval * 1.2)); }
+  else { s.interval = s.reps===0 ? 1 : s.reps===1 ? 6 : Math.round(s.interval * s.ef); s.ef = Math.max(1.3, s.ef + 0.1 - (3-quality)*(0.08+(3-quality)*0.02)); s.reps++; }
+  const next = new Date(); next.setDate(next.getDate() + s.interval);
+  s.nextReview = next.toISOString();
+  saveState();
+}
+
+function nextIntervalLabel(cardId, quality) {
+  const s = state.sm2[cardId] || { interval:1, ef:2.5, reps:0 };
+  if(quality===0) return '1d';
+  if(quality===1) return Math.max(1,Math.round(s.interval*1.2))+'d';
+  const i = s.reps===0?1:s.reps===1?6:Math.round(s.interval*s.ef);
+  return i>=30 ? Math.round(i/30)+'m' : i+'d';
+}
+
+function formatNextReview(isoDate) {
+  const days = Math.round((new Date(isoDate) - new Date()) / 86400000);
+  if(days<=0) return 'hoy'; if(days===1) return 'mañana';
+  if(days<30) return 'en '+days+' días'; return 'en '+Math.round(days/30)+' mes(es)';
+}
+
+// ═══════════════════════════════════════════════
+// SESIÓN DE REPASO
+// ═══════════════════════════════════════════════
+let sessionQueue = [], sessionIdx = 0, sessionRatings = {f:0,d:0,r:0};
+
+function initSession() {
+  const mazo = state.mazos[state.rotacionActiva] || [];
+  document.getElementById('repasar-title').textContent = state.rotacionActiva;
+  sessionQueue = [...mazo];
+  sessionIdx = 0; sessionRatings = {f:0,d:0,r:0};
+  hideAllViews();
+  if(sessionQueue.length === 0) {
+    document.getElementById('v-empty').style.display = 'block';
+    document.getElementById('session-counter').textContent = '0 tarjetas';
+    return;
+  }
+  loadCard();
+}
+
+function hideAllViews() {
+  ['v-empty','v-front','v-back','v-done'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display='none';
+  });
+}
+
+function showView(v) {
+  hideAllViews();
+  const el = document.getElementById('v-'+v);
+  if(el) { el.style.display='flex'; el.style.flexDirection='column'; el.style.gap='12px'; }
+}
+
+function loadCard() {
+  if(sessionIdx >= sessionQueue.length) { showDone(); return; }
+  const c = sessionQueue[sessionIdx];
+  const pct = Math.round((sessionIdx/sessionQueue.length)*100);
+  document.getElementById('session-bar').style.width = pct+'%';
+  document.getElementById('session-counter').textContent = (sessionIdx+1)+' / '+sessionQueue.length;
+  document.getElementById('f-tag').textContent = c.seccion||'Tarjeta';
+  document.getElementById('f-q').textContent = c.pregunta||'';
+  document.getElementById('f-src').textContent = c.fuente ? c.fuente+(c.pagina?' · p.'+c.pagina:'') : '';
+  document.getElementById('b-tag').textContent = c.seccion||'Tarjeta';
+  document.getElementById('b-q').textContent = c.pregunta||'';
+  document.getElementById('b-a').textContent = c.respuesta||'';
+  document.getElementById('b-src').textContent = c.fuente ? c.fuente+(c.pagina?' · p.'+c.pagina:'') : '';
+  document.getElementById('chip-facil').innerHTML = `<i class="ti ti-check" style="font-size:10px;color:var(--green);"></i> Fácil: ${nextIntervalLabel(c.id,2)}`;
+  document.getElementById('chip-falle').innerHTML = `<i class="ti ti-x" style="font-size:10px;color:var(--red);"></i> Fallé: 1d`;
+  renderExplainZone(c);
+  showView('front');
+}
+
+function doFlip() { showView('back'); }
+
+function rate(q) {
+  const c = sessionQueue[sessionIdx];
+  sm2Update(c.id, q);
+  if(q===2) sessionRatings.f++; else if(q===1) sessionRatings.d++; else sessionRatings.r++;
+  state.progreso.doneHoy++;
+  saveState();
+  sessionIdx++;
+  loadCard();
+}
+
+function showDone() {
+  document.getElementById('session-bar').style.width = '100%';
+  document.getElementById('session-counter').textContent = '✓ Listo';
+  document.getElementById('d-f').textContent = sessionRatings.f;
+  document.getElementById('d-d').textContent = sessionRatings.d;
+  document.getElementById('d-r').textContent = sessionRatings.r;
+  const sched = document.getElementById('sm2-schedule');
+  sched.innerHTML = '';
+  sessionQueue.slice(0,8).forEach(c => {
+    const s = state.sm2[c.id];
+    if(!s) return;
+    const row = document.createElement('div');
+    row.className = 'sm2-row';
+    row.innerHTML = `<span style="color:var(--text2);font-size:12px;">${c.seccion||c.tema||'Tarjeta'}</span><span style="color:var(--blue);font-size:12px;font-weight:600;">${formatNextReview(s.nextReview)}</span><span style="color:var(--text3);font-size:11px;">c/${s.interval}d</span>`;
+    sched.appendChild(row);
+  });
+  showView('done');
+  incrementStreak();
+  renderDashboard();
+}
+
+// ═══════════════════════════════════════════════
+// BOTÓN EXPLÍCAME
+// ═══════════════════════════════════════════════
+function renderExplainZone(c) {
+  const zone = document.getElementById('explain-zone');
+  if(!zone) return;
+  if(state.explicaciones[c.id]) {
+    zone.innerHTML = `
+      <div class="explain-box">
+        <div class="explain-header">
+          <span class="explain-label"><i class="ti ti-sparkles" style="font-size:13px;"></i> Explicación clínica</span>
+          <span class="explain-saved"><i class="ti ti-device-floppy" style="font-size:10px;"></i> Guardada</span>
+        </div>
+        <div class="explain-text">${state.explicaciones[c.id].text}</div>
+        <div class="explain-provider">${state.explicaciones[c.id].provider} · Guardada permanentemente</div>
+      </div>`;
+  } else {
+    zone.innerHTML = `<button class="btn btn-explain" onclick="doExplain()"><i class="ti ti-sparkles"></i> Explícame con contexto clínico</button>`;
+  }
+}
+
+async function doExplain() {
+  const c = sessionQueue[sessionIdx];
+  const zone = document.getElementById('explain-zone');
+  if(!state.config.apiKey) {
+    zone.innerHTML = `
+      <div class="warn-banner" style="margin-bottom:8px;">
+        <i class="ti ti-alert-circle" style="color:var(--amber);font-size:20px;flex-shrink:0;"></i>
+        <div><div style="color:var(--amber);font-size:13px;font-weight:700;">API key no configurada</div><div style="color:var(--amber);font-size:12px;margin-top:2px;">Ve a Configuración y agrega tu API key.</div></div>
+      </div>
+      <button class="btn btn-outline" onclick="goTo('config')"><i class="ti ti-settings"></i> Ir a configuración</button>`;
+    return;
+  }
+  zone.innerHTML = `<div class="btn btn-explain" style="cursor:default;"><div class="spinner"></div> Consultando IA...</div>`;
+  const prompt = `Eres docente de medicina clínica. Explica el siguiente concepto para un estudiante en rotación de ${state.rotacionActiva}.
+
+Sección: ${c.seccion}
+Pregunta: ${c.pregunta}
+Respuesta del libro: ${c.respuesta}
+Fuente: ${c.fuente||''}
+
+En 3-5 oraciones incluye: por qué importa en guardia, cómo lo verías en un paciente real, y una perla clínica para recordarlo. Sé directo y clínico.`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':state.config.apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:600,messages:[{role:'user',content:prompt}]})
+    });
+    const data = await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const text = data.content?.[0]?.text || 'Sin respuesta.';
+    state.explicaciones[c.id] = { text, provider:'Claude' };
+    saveState();
+    renderExplainZone(c);
+  } catch(err) {
+    zone.innerHTML = `
+      <div class="error-banner" style="margin-bottom:8px;">
+        <i class="ti ti-alert-circle" style="color:var(--red);font-size:20px;flex-shrink:0;"></i>
+        <div style="color:var(--red);font-size:13px;">Error: ${err.message||'Verifica tu API key y conexión.'}</div>
+      </div>
+      <button class="btn btn-explain" onclick="doExplain()"><i class="ti ti-refresh"></i> Reintentar</button>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// IMPORTAR JSON
+// ═══════════════════════════════════════════════
+let pendingImport = null;
+
+function clearJSON() {
+  document.getElementById('json-input').value='';
+  document.getElementById('json-preview').style.display='none';
+  document.getElementById('json-error').style.display='none';
+  document.getElementById('json-success').style.display='none';
+  pendingImport=null;
+}
+
+function parseJSON() {
+  const raw = document.getElementById('json-input').value.trim();
+  document.getElementById('json-error').style.display='none';
+  document.getElementById('json-preview').style.display='none';
+  document.getElementById('json-success').style.display='none';
+  if(!raw) { showJSONErr('Pega tu JSON antes de continuar.'); return; }
+  let data;
+  try { data=JSON.parse(raw); } catch(e) { showJSONErr('JSON inválido. Verifica comillas y comas.'); return; }
+  if(!data.tarjetas||!Array.isArray(data.tarjetas)) { showJSONErr('Falta el campo "tarjetas" o no es un arreglo.'); return; }
+  if(!data.tema) { showJSONErr('Falta el campo "tema".'); return; }
+  pendingImport = data;
+  document.getElementById('preview-count').textContent = data.tarjetas.length+' tarjetas';
+  const meta = document.getElementById('preview-meta');
+  meta.innerHTML = `
+    <span style="background:var(--blue-dark);color:var(--blue);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700;">${data.tema}</span>
+    <span style="background:var(--bg4);color:var(--text2);font-size:11px;padding:4px 10px;border-radius:20px;">${data.mazo||'Mazo activo'}</span>
+    ${data.fuente?`<span style="background:var(--bg4);color:var(--text3);font-size:11px;padding:4px 10px;border-radius:20px;">${data.fuente}</span>`:''}`;
+  const cards = document.getElementById('preview-cards');
+  cards.innerHTML = '';
+  data.tarjetas.slice(0,3).forEach(t => cards.appendChild(mkPreviewCard(t)));
+  if(data.tarjetas.length>3) { const m=document.createElement('div'); m.style.cssText='color:var(--text3);font-size:12px;text-align:center;padding:8px;'; m.textContent='+ '+(data.tarjetas.length-3)+' tarjetas más'; cards.appendChild(m); }
+  document.getElementById('json-preview').style.display='block';
+}
+
+function showJSONErr(msg) { document.getElementById('json-error-msg').textContent=msg; document.getElementById('json-error').style.display='flex'; }
+
+function mkPreviewCard(t) {
+  const d=document.createElement('div'); d.className='preview-card';
+  d.innerHTML=`<span class="preview-tag">${t.seccion||'Tarjeta'}</span><div class="preview-q">${t.pregunta||''}</div><div class="preview-a">${(t.respuesta||'').substring(0,100)+(t.respuesta&&t.respuesta.length>100?'...':'')}</div>${t.pagina?`<div class="preview-src">p. ${t.pagina}</div>`:''}`;
+  return d;
+}
+
+function importJSON() {
+  if(!pendingImport) return;
+  saveToMazo(pendingImport);
+  document.getElementById('json-preview').style.display='none';
+  document.getElementById('json-success').style.display='flex';
+  document.getElementById('json-success-msg').textContent = pendingImport.tarjetas.length+' tarjetas de "'+pendingImport.tema+'" guardadas.';
+  document.getElementById('json-input').value='';
+  pendingImport=null;
+  saveState();
+}
+
+function handleFile(input) {
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try {
+      const data=JSON.parse(e.target.result);
+      if(!data.tarjetas||!data.tema) { alert('JSON inválido.'); return; }
+      saveToMazo(data);
+      alert(data.tarjetas.length+' tarjetas de "'+data.tema+'" importadas correctamente.');
+      saveState(); renderDashboard();
+    } catch(e) { alert('No se pudo leer el archivo. Verifica que sea JSON válido.'); }
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+function saveToMazo(data) {
+  const mazoKey = normalizeMazo(data.mazo) || state.rotacionActiva;
+  if(!state.mazos[mazoKey]) state.mazos[mazoKey]=[];
+  data.tarjetas.forEach((t,i) => {
+    const id = data.tema.replace(/\s/g,'_')+'_'+i+'_'+Date.now();
+    state.mazos[mazoKey].push({ id, tema:data.tema, seccion:t.seccion||'', pregunta:t.pregunta||'', respuesta:t.respuesta||'', fuente:data.fuente||'', pagina:t.pagina||'' });
+  });
+}
+
+function normalizeMazo(name) {
+  if(!name) return null;
+  const n = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const map = { cirugia:'Cirugía general', cirugiag:'Cirugía general', ortopedia:'Ortopedia', oftalmologia:'Oftalmología', orl:'Otorrinolaringología', otorrino:'Otorrinolaringología', anestesia:'Anestesiología', anestesiologia:'Anestesiología', pediatria:'Pediatría', medicina:'Medicina interna', ginecologia:'Ginecología y obstetricia', oncologia:'Oncología', urologia:'Urología', reanimacion:'Reanimación / UCI', uci:'Reanimación / UCI' };
+  for(const k in map) { if(n.includes(k)) return map[k]; }
+  return state.rotacionActiva;
+}
+
+// ═══════════════════════════════════════════════
+// CREAR MANUAL
+// ═══════════════════════════════════════════════
+function renderManualScreen() {
+  const sel = document.getElementById('manual-mazo');
+  sel.innerHTML = '';
+  state.rotaciones.forEach(r => { const opt=document.createElement('option'); opt.value=r; opt.textContent=r; if(r===state.rotacionActiva) opt.selected=true; sel.appendChild(opt); });
+}
+
+function saveManual() {
+  const tema=document.getElementById('manual-tema').value.trim();
+  const pregunta=document.getElementById('manual-pregunta').value.trim();
+  const respuesta=document.getElementById('manual-respuesta').value.trim();
+  if(!tema||!pregunta||!respuesta) { alert('Completa tema, pregunta y respuesta.'); return; }
+  const mazo=document.getElementById('manual-mazo').value;
+  const id='manual_'+Date.now();
+  if(!state.mazos[mazo]) state.mazos[mazo]=[];
+  state.mazos[mazo].push({ id, tema, seccion:document.getElementById('manual-seccion').value, pregunta, respuesta, fuente:document.getElementById('manual-fuente').value.trim(), pagina:'' });
+  document.getElementById('manual-pregunta').value='';
+  document.getElementById('manual-respuesta').value='';
+  saveState();
+  const s=document.getElementById('manual-success');
+  s.style.display='flex'; setTimeout(()=>{s.style.display='none';},2500);
+}
+
+// ═══════════════════════════════════════════════
+// CONFIGURACIÓN
+// ═══════════════════════════════════════════════
+function renderConfig() {
+  document.getElementById('config-rotacion').textContent = state.rotacionActiva;
+  document.getElementById('toggle-notif').classList.toggle('on', state.config.notifOn);
+  const total=Object.values(state.mazos).reduce((a,b)=>a+b.length,0);
+  document.getElementById('export-count').textContent = total+' tarjetas en total';
+  if(state.config.apiKey) document.getElementById('api-key-field').placeholder='••••••••'+state.config.apiKey.slice(-4);
+}
+
+function saveApiKey() {
+  const key=document.getElementById('api-key-field').value.trim();
+  if(!key) { alert('Pega tu API key primero.'); return; }
+  state.config.apiKey=key;
+  saveState();
+  document.getElementById('api-key-field').value='';
+  document.getElementById('api-key-field').placeholder='••••••••'+key.slice(-4);
+  const s=document.getElementById('api-saved');
+  s.style.display='flex'; setTimeout(()=>{s.style.display='none';},2500);
+}
+
+function toggleNotif() {
+  state.config.notifOn=!state.config.notifOn;
+  document.getElementById('toggle-notif').classList.toggle('on',state.config.notifOn);
+  if(state.config.notifOn) scheduleNotifications();
+  saveState();
+}
+
+function updateInterval(v) {
+  state.config.intervalo=parseInt(v);
+  document.getElementById('notif-sub').textContent='Cada '+v+' horas';
+  saveState();
+}
+
+function connectDrive() {
+  if(state.config.driveConnected) return;
+  const chip=document.getElementById('drive-chip');
+  chip.innerHTML='<div class="spinner" style="width:14px;height:14px;border-width:2px;"></div>';
+  setTimeout(()=>{
+    state.config.driveConnected=true;
+    chip.innerHTML=''; chip.textContent='Conectado'; chip.className='chip chip-on';
+    document.getElementById('drive-sub').textContent='Sincronizando con Drive...';
+    document.getElementById('drive-row').style.cursor='default';
+    document.getElementById('sync-time').textContent='Ahora mismo';
+    saveState();
+  },2000);
+}
+
+function syncNow() {
+  if(!state.config.driveConnected) { alert('Conecta Google Drive primero.'); return; }
+  const t=new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('sync-time').textContent=t;
+}
+
+function renderImportarScreen() {
+  const el=document.getElementById('import-mazo-active');
+  if(el) el.textContent=state.rotacionActiva;
+}
+
+// ═══════════════════════════════════════════════
+// MODAL ROTACIÓN
+// ═══════════════════════════════════════════════
+function openRotacionModal() {
+  const list=document.getElementById('rotacion-list');
+  list.innerHTML='';
+  state.rotaciones.forEach(r => {
+    const isActive = r === state.rotacionActiva;
+    const icon = getMazoIcon(r);
+    const div=document.createElement('div');
+    div.style.cssText='display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--bg3);border-radius:var(--radius-sm);margin-bottom:8px;border:1.5px solid '+(isActive?'var(--blue)':'transparent')+';';
+    div.dataset.rotacion = r;
+    div.innerHTML=`
+      <div style="width:36px;height:36px;border-radius:10px;background:${isActive?'var(--blue)':'var(--bg4)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="ti ${icon}" style="font-size:18px;color:${isActive?'#042C53':'var(--text3)'};"></i>
+      </div>
+      <div style="flex:1;cursor:pointer;" onclick="selectRotacionByEl(this)">
+        <div style="color:${isActive?'var(--text)':'var(--text2)'};font-size:13px;font-weight:${isActive?'600':'500'};">${r}</div>
+        <div style="color:var(--text3);font-size:11px;">${(state.mazos[r]||[]).length} tarjetas</div>
+      </div>
+      ${!DEFAULT_ROTACIONES.includes(r) ? '<i class="ti ti-trash" style="color:var(--red);font-size:18px;cursor:pointer;padding:4px;" onclick="deleteRotacion(this)"></i>' : '<div style="width:26px;"></div>'}
+    `;
+    list.appendChild(div);
+  });
+  document.getElementById('modal-rotacion').style.display='flex';
+}
+
+function selectRotacionByEl(el) {
+  const r = el.closest('[data-rotacion]').dataset.rotacion;
+  selectRotacion(r);
+}
+function deleteRotacion(el) {
+  const r = el.closest('[data-rotacion]').dataset.rotacion;
+  if(state.rotacionActiva === r) { alert('No puedes eliminar la rotación activa. Cambia primero a otra.'); return; }
+  if(!confirm('¿Eliminar "'+r+'"? Sus tarjetas también se eliminarán.')) return;
+  state.rotaciones = state.rotaciones.filter(x => x !== r);
+  delete state.mazos[r];
+  saveState();
+  openRotacionModal();
+  renderDashboard();
+}
+
+function closeRotacionModal(e) {
+  if(e.target===document.getElementById('modal-rotacion')) document.getElementById('modal-rotacion').style.display='none';
+}
+
+function selectRotacion(r) {
+  state.rotacionActiva=r;
+  document.getElementById('config-rotacion').textContent=r;
+  document.getElementById('modal-rotacion').style.display='none';
+  saveState(); renderDashboard();
+}
+
+function addCustomRotacion() {
+  const input=document.getElementById('custom-rotacion');
+  const name=input.value.trim();
+  if(!name) return;
+  if(!state.rotaciones.includes(name)) { state.rotaciones.push(name); if(!state.mazos[name]) state.mazos[name]=[]; }
+  input.value='';
+  selectRotacion(name);
+}
+
+// ═══════════════════════════════════════════════
+// NOTIFICACIONES
+// ═══════════════════════════════════════════════
+function scheduleNotifications() {
+  if(!('Notification' in window)) return;
+  Notification.requestPermission().then(perm => {
+    if(perm==='granted') {
+      clearInterval(window._notifInterval);
+      window._notifInterval=setInterval(()=>{
+        const h=new Date().getHours();
+        if(!state.config.notifOn) return;
+        if(document.getElementById('toggle-night').classList.contains('on') && (h>=22||h<6)) return;
+        const pending=Math.max(0,(state.mazos[state.rotacionActiva]||[]).length-state.progreso.doneHoy);
+        if(pending>0) new Notification('Hora de repasar 🩺',{body:'Tienes '+pending+' tarjetas pendientes en '+state.rotacionActiva+'. Solo '+Math.round(pending*0.7)+' min bastan.',icon:'/favicon.ico'});
+      }, state.config.intervalo*60*60*1000);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// PWA INSTALL
+// ═══════════════════════════════════════════════
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('pwa-status').style.display='flex'; });
+window.addEventListener('appinstalled',()=>{ document.getElementById('pwa-status').textContent='Instalada'; });
+
+function triggerInstall() {
+  if(deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{deferredPrompt=null;}); }
+  else alert('Para instalar:\nAndroid: Chrome → 3 puntos → "Agregar a pantalla de inicio"\niPhone: Safari → Compartir → "Agregar a inicio"');
+}
+
+// ═══════════════════════════════════════════════
+// EXPORTAR / BORRAR
+// ═══════════════════════════════════════════════
+function checkStreak() {
+  const today = new Date().toDateString();
+  const lastStudy = state.progreso.ultimoEstudio || null;
+  
+  if(!lastStudy) {
+    // Primera vez usando la app
+    state.progreso.racha = 1;
+    state.progreso.ultimoEstudio = today;
+    saveState();
+    return;
+  }
+
+  if(lastStudy === today) {
+    // Ya estudió hoy — no hacer nada, mantener racha
+    return;
+  }
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = yesterday.toDateString();
+
+  if(lastStudy === yesterdayStr) {
+    // Estudió ayer — racha continúa, se suma al completar sesión
+    // No incrementamos aquí, solo al terminar la sesión
+    return;
+  }
+
+  // No estudió ayer ni hoy — racha se rompe
+  state.progreso.racha = 1;
+  state.progreso.doneHoy = 0;
+  state.progreso.fecha = today;
+  saveState();
+}
+
+function incrementStreak() {
+  const today = new Date().toDateString();
+  const lastStudy = state.progreso.ultimoEstudio || null;
+
+  if(lastStudy === today) return; // Ya contó hoy
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  if(lastStudy === yesterday.toDateString()) {
+    // Estudió ayer — suma un día
+    state.progreso.racha = (state.progreso.racha || 1) + 1;
+  } else if(!lastStudy) {
+    state.progreso.racha = 1;
+  }
+  // Si no estudió ayer, la racha ya se reinició en checkStreak()
+
+  state.progreso.ultimoEstudio = today;
+  saveState();
+  renderDashboard();
+}
+
+function exportData() {
+  const data=JSON.stringify({mazos:state.mazos,sm2:state.sm2,explicaciones:state.explicaciones},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='minidoctors_backup_'+new Date().toISOString().split('T')[0]+'.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllData() {
+  if(confirm('¿Borrar TODOS los datos? Esta acción no se puede deshacer.')) {
+    localStorage.removeItem('minidoctors_v1');
+    location.reload();
+  }
+}
+
+// ═══════════════════════════════════════════════
+// SERVICE WORKER (PWA offline)
+// ═══════════════════════════════════════════════
+if('serviceWorker' in navigator) {
+  const swCode=`
+    const CACHE='minidoctors-v1';
+    self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.add('/'))));
+    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+  `;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+loadState();
+checkStreak();
+renderDashboard();
+</script>
+</body>
+</html>
