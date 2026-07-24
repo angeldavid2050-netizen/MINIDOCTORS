@@ -1,1 +1,1629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F1EFE8" id="meta-theme-color">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MiniDoctors">
+<title>MiniDoctors</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #F1EFE8; --bg2: #F1EFE8; --bg3: #FFFFFF; --bg4: #EAE7DD;
+  --blue: #2C2C2A; --blue-dim: #D9D6CB; --blue-dark: #E7E5DC; --on-blue: #F1EFE8;
+  --text: #2C2C2A; --text2: #444441; --text3: #7A7972; --text4: #A6A498;
+  --green: #3B6D11; --green-bg: #E7F0DA; --green-border: #97C459;
+  --amber: #85530B; --amber-bg: #FBEFD9; --amber-border: #EF9F27;
+  --red: #A32D2D; --red-bg: #FBE4E4; --red-border: #E28888;
+  --radius: 12px; --radius-sm: 8px; --radius-lg: 16px;
+}
+[data-theme="dark"] {
+  --bg: #232321; --bg2: #232321; --bg3: #322F2B; --bg4: #3D3A35;
+  --blue: #E8E5DB; --blue-dim: #3D3A35; --blue-dark: #37342F; --on-blue: #1D1C1A;
+  --text: #F1EFE8; --text2: #D3D1C7; --text3: #9C9A91; --text4: #6E6C64;
+  --green: #97C459; --green-bg: #23300F; --green-border: #3B6D11;
+  --amber: #EF9F27; --amber-bg: #332708; --amber-border: #85530B;
+  --red: #E28888; --red-bg: #3A1414; --red-border: #A32D2D;
+}
+html, body { height: 100%; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: var(--text); overflow: hidden; }
+#app { height: 100vh; display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; position: relative; }
+.screen { flex: 1; background: var(--bg2); display: none; flex-direction: column; overflow: hidden; }
+.screen.active { display: flex; }
+.top-bar { background: var(--bg); padding: 52px 18px 12px; border-bottom: 0.5px solid var(--blue-dim); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.top-bar.sub-screen { padding: 52px 18px 12px; }
+.top-title { color: var(--text); font-size: 17px; font-weight: 700; }
+.top-sub { color: var(--text3); font-size: 11px; margin-top: 2px; }
+.content { padding: 16px; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.nav-bar { background: var(--bg); border-top: 0.5px solid var(--blue-dim); display: flex; justify-content: space-around; padding: 10px 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); flex-shrink: 0; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text4); font-size: 10px; cursor: pointer; padding: 4px 16px; transition: color 0.15s; border: none; background: none; }
+.nav-item i { font-size: 22px; }
+.nav-item.active { color: var(--blue); }
+.back-btn { color: var(--blue); font-size: 14px; display: flex; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; font-weight: 600; padding: 0; }
+.btn { border: none; border-radius: var(--radius); padding: 13px 16px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; transition: opacity 0.15s, transform 0.1s; }
+.btn:active { transform: scale(0.98); }
+.btn-blue { background: var(--blue); color: var(--on-blue); }
+.btn-white { background: var(--bg3); color: var(--text); border: 0.5px solid var(--blue-dim); }
+.btn-outline { background: var(--blue-dim); color: var(--text2); border: 1.5px solid var(--blue); }
+.btn-green { background: var(--green-bg); color: var(--green); border: 0.5px solid var(--green-border); }
+.btn-amber { background: var(--amber-bg); color: var(--amber); border: 0.5px solid var(--amber-border); }
+.btn-red { background: var(--red-bg); color: var(--red); border: 0.5px solid var(--red-border); }
+.btn-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.btn-row2 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.section-label { color: var(--text3); font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 8px; }
+.card { background: var(--bg3); border-radius: var(--radius); border: 0.5px solid var(--blue-dim); }
+.row-list { background: var(--bg3); border-radius: var(--radius); padding: 0 14px; margin-bottom: 12px; }
+.row-item { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 0.5px solid var(--blue-dim); cursor: pointer; }
+.row-item:last-child { border-bottom: none; }
+.row-left { display: flex; align-items: center; gap: 10px; }
+.row-icon { color: var(--blue); font-size: 20px; flex-shrink: 0; }
+.row-title { color: var(--text2); font-size: 13px; font-weight: 500; }
+.row-sub { color: var(--text3); font-size: 11px; margin-top: 1px; }
+.row-right { color: var(--text3); font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.bar-bg { background: var(--blue-dim); border-radius: 4px; height: 6px; }
+.bar-fill { background: var(--blue); border-radius: 4px; height: 6px; transition: width 0.4s ease; }
+.progress-card { background: var(--bg3); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+.flash-wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+.flash-card { background: var(--bg3); border-radius: var(--radius-lg); border: 0.5px solid var(--blue-dim); padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; }
+.flash-tag { display: inline-flex; align-items: center; gap: 5px; background: var(--blue-dark); color: var(--blue); font-size: 10px; padding: 3px 11px; border-radius: 20px; font-weight: 700; align-self: flex-start; }
+.flash-tema { color: var(--text3); font-size: 11px; font-weight: 600; }
+.flash-q { color: var(--text); font-size: 16px; font-weight: 600; line-height: 1.5; }
+.flash-q-small { color: var(--text3); font-size: 13px; font-style: italic; }
+.flash-a { color: var(--text2); font-size: 14px; line-height: 1.7; }
+.flash-src { color: var(--text4); font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.divider { height: 0.5px; background: var(--blue-dim); margin: 10px 0; }
+.answer-label { color: var(--text3); font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+.chip-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.interval-chip { background: var(--bg4); color: var(--text3); font-size: 11px; padding: 3px 9px; border-radius: 20px; display: flex; align-items: center; gap: 4px; }
+.input-label { color: var(--text3); font-size: 11px; font-weight: 700; margin-bottom: 5px; letter-spacing: 0.3px; }
+.field { background: var(--bg); border: 1px solid var(--blue-dim); border-radius: var(--radius-sm); padding: 11px 13px; color: var(--text2); font-size: 14px; width: 100%; margin-bottom: 10px; -webkit-appearance: none; }
+.field:focus { outline: none; border-color: var(--blue); }
+.textarea { min-height: 90px; resize: none; font-family: inherit; line-height: 1.6; }
+.json-area { min-height: 160px; font-family: monospace; font-size: 12px; line-height: 1.6; }
+.chip { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+.chip-on { background: var(--green-bg); color: var(--green); border: 0.5px solid var(--green-border); }
+.chip-off { background: var(--bg4); color: var(--text3); }
+.chip-blue { background: var(--blue); color: var(--on-blue); }
+.toggle { width: 44px; height: 26px; background: var(--blue-dim); border-radius: 13px; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: var(--blue); }
+.toggle::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition: transform 0.2s; }
+.toggle.on::after { transform: translateX(18px); }
+.success-banner { background: var(--green-bg); border: 0.5px solid var(--green-border); border-radius: var(--radius); padding: 13px 14px; display: flex; align-items: center; gap: 10px; }
+.error-banner { background: var(--red-bg); border: 0.5px solid var(--red-border); border-radius: var(--radius); padding: 13px 14px; display: flex; align-items: center; gap: 10px; }
+.spinner { width: 18px; height: 18px; border: 2px solid var(--blue-dim); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.done-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+.done-stat { background: var(--bg3); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+.done-stat-val { font-size: 24px; font-weight: 700; }
+.done-stat-label { color: var(--text3); font-size: 10px; margin-top: 3px; }
+.mazo-list { background: var(--bg3); border-radius: var(--radius); padding: 0 14px; margin-bottom: 12px; }
+.mazo-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 0.5px solid var(--blue-dim); cursor: pointer; }
+.mazo-row:last-child { border-bottom: none; }
+.tema-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 0.5px solid var(--blue-dim); cursor: pointer; }
+.tema-row:last-child { border-bottom: none; }
+.card-item { display: flex; align-items: flex-start; justify-content: space-between; padding: 13px 0; border-bottom: 0.5px solid var(--blue-dim); gap: 10px; }
+.card-item:last-child { border-bottom: none; }
+.card-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.action-btn { background: none; border: none; cursor: pointer; padding: 4px; border-radius: 6px; }
+.action-edit { color: var(--blue); font-size: 18px; }
+.action-delete { color: var(--red); font-size: 18px; }
+.fab { position: absolute; bottom: 90px; right: 20px; width: 52px; height: 52px; background: var(--blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 16px rgba(74,158,232,0.3); z-index: 10; }
+.fab i { font-size: 24px; color: var(--on-blue); }
+.modal-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; z-index: 100; }
+.modal-sheet { background: var(--bg2); border-radius: 20px 20px 0 0; padding: 20px 16px; width: 100%; max-height: 80vh; overflow-y: auto; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.modal-handle { width: 36px; height: 4px; background: var(--blue-dim); border-radius: 2px; margin: 0 auto 16px; }
+.modal-title { color: var(--text); font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+.rotacion-opt { display: flex; align-items: center; gap: 10px; padding: 11px 13px; background: var(--bg3); border-radius: var(--radius-sm); margin-bottom: 8px; border: 1.5px solid transparent; }
+.rotacion-opt.selected { border-color: var(--blue); }
+.radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--text4); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.radio.on { border-color: var(--blue); }
+.radio.on::after { content:''; width:9px; height:9px; border-radius:50%; background:var(--blue); display:block; }
 
+/* LOGIN */
+.login-screen { flex: 1; background: var(--bg); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; }
+.login-screen.active { display: flex; }
+.login-logo { margin-bottom: 40px; text-align: center; }
+.login-logo-text { font-size: 36px; font-weight: 800; letter-spacing: -1px; color: var(--text); }
+.login-logo-text span { color: var(--blue); }
+.login-logo-sub { color: var(--text3); font-size: 13px; margin-top: 6px; letter-spacing: 2px; }
+.login-card { background: var(--bg3); border-radius: var(--radius-lg); border: 0.5px solid var(--blue-dim); padding: 24px 20px; width: 100%; max-width: 340px; }
+.login-welcome { color: var(--text2); font-size: 14px; text-align: center; margin-bottom: 20px; line-height: 1.6; }
+.login-error { color: var(--red); font-size: 12px; text-align: center; margin-bottom: 10px; display: none; }
+.password-wrap { position: relative; margin-bottom: 14px; }
+.password-wrap .field { margin-bottom: 0; padding-right: 44px; }
+.password-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); cursor: pointer; background: none; border: none; font-size: 18px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ LOGIN ══ -->
+  <div class="login-screen active" id="s-login">
+    <div class="login-logo">
+      <div class="login-logo-text">Mini<span>Doctors</span></div>
+      <div class="login-logo-sub">ESTUDIO MÉDICO</div>
+    </div>
+    <div class="login-card">
+      <div class="login-welcome">Bienvenido de nuevo.<br>Ingresa tu código de acceso para continuar.</div>
+      <div class="input-label">Código de acceso</div>
+      <div class="password-wrap">
+        <input class="field" type="password" id="login-input" placeholder="••••••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="password-toggle" onclick="toggleLoginVisibility()" aria-label="Mostrar contraseña"><i class="ti ti-eye" id="eye-icon"></i></button>
+      </div>
+      <div class="login-error" id="login-error">Código incorrecto. Intenta de nuevo.</div>
+      <button class="btn btn-blue" onclick="doLogin()"><i class="ti ti-lock-open"></i> Entrar</button>
+    </div>
+  </div>
+
+  <!-- ══ INICIO ══ -->
+  <div class="screen" id="s-inicio">
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <div style="width:30px;height:30px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="ti ti-stethoscope" style="font-size:17px;color:var(--on-blue);"></i></div>
+        <span style="color:var(--text);font-size:17px;font-weight:800;letter-spacing:-0.5px;">Mini<span style="color:var(--blue);">Doctors</span></span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="progress-card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+          <svg width="52" height="52" viewBox="0 0 52 52" style="flex-shrink:0;">
+            <circle cx="26" cy="26" r="22" fill="none" stroke="var(--blue-dim)" stroke-width="5"/>
+            <circle cx="26" cy="26" r="22" fill="none" stroke="var(--blue)" stroke-width="5" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round" transform="rotate(-90 26 26)" id="dash-ring"/>
+          </svg>
+          <div>
+            <div style="color:var(--text);font-size:20px;font-weight:700;line-height:1;" id="dash-pct">0%</div>
+            <div style="color:var(--text3);font-size:11px;margin-top:3px;" id="dash-pct-sub">0 de 0 repasadas hoy</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;border-top:0.5px solid var(--blue-dim);padding-top:10px;">
+          <div style="display:flex;align-items:center;gap:6px;color:var(--text2);font-size:12px;">
+            <i class="ti ti-clock" style="font-size:14px;color:var(--text3);"></i> <span id="dash-time">~0 min restantes</span>
+          </div>
+          <div style="color:var(--text3);font-size:12px;" id="dash-pending">0 pendientes</div>
+        </div>
+      </div>
+      <div class="row-list" id="marcadas-entry" style="display:none;margin-bottom:12px;background:var(--red-bg);border:0.5px solid var(--red-border);padding:0 14px;">
+        <div class="row-item" onclick="goTo('marcadas')" style="border-bottom:none;">
+          <div class="row-left"><i class="ti ti-flag-3" style="color:var(--red);font-size:19px;"></i><div class="row-title" style="color:var(--red);font-weight:700;" id="marcadas-entry-text">0 tarjetas marcadas</div></div>
+          <i class="ti ti-chevron-right" style="color:var(--red);"></i>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="section-label" style="margin-bottom:0;">Mis mazos</div>
+        <span style="color:var(--blue);font-size:12px;cursor:pointer;" onclick="openRotacionModal()">+ Gestionar</span>
+      </div>
+      <div class="mazo-list" id="mazos-list"></div>
+      <button class="btn btn-blue" onclick="goTo('repasar')"><i class="ti ti-cards"></i> Iniciar repaso de hoy</button>
+    </div>
+  </div>
+
+  <!-- ══ TEMAS DEL MAZO ══ -->
+  <div class="screen" id="s-temas">
+    <div class="top-bar sub-screen">
+      <button class="back-btn" onclick="goTo('inicio')"><i class="ti ti-arrow-left"></i> Inicio</button>
+      <div><div class="top-title" id="temas-title">Cirugía general</div><div class="top-sub" id="temas-sub">0 temas</div></div>
+      <div style="width:60px;"></div>
+    </div>
+    <div class="content" id="temas-content"></div>
+    <button class="fab" onclick="openNuevoTemaModal()" aria-label="Nuevo tema"><i class="ti ti-plus"></i></button>
+  </div>
+
+  <!-- ══ TARJETAS DEL TEMA ══ -->
+  <div class="screen" id="s-cards">
+    <div class="top-bar sub-screen">
+      <button class="back-btn" onclick="goTo('temas')"><i class="ti ti-arrow-left"></i> Temas</button>
+      <div><div class="top-title" id="cards-title">Apendicitis</div><div class="top-sub" id="cards-sub">0 tarjetas</div></div>
+      <div style="width:60px;"></div>
+    </div>
+    <div class="content" id="cards-content"></div>
+    <button class="fab" onclick="openNuevaCardModal()" aria-label="Nueva tarjeta"><i class="ti ti-plus"></i></button>
+  </div>
+
+  <!-- ══ TARJETAS MARCADAS ══ -->
+  <div class="screen" id="s-marcadas">
+    <div class="top-bar sub-screen">
+      <button class="back-btn" onclick="goTo('inicio')"><i class="ti ti-arrow-left"></i> Inicio</button>
+      <div><div class="top-title">Tarjetas marcadas</div><div class="top-sub" id="marcadas-sub">0 tarjetas</div></div>
+      <div style="width:60px;"></div>
+    </div>
+    <div class="content" id="marcadas-content"></div>
+  </div>
+
+  <!-- ══ REPASAR ══ -->
+  <div class="screen" id="s-repasar">
+    <div class="top-bar">
+      <div><div class="top-title" id="repasar-title">Cirugía</div><div class="top-sub" id="repasar-sub">Sesión de hoy</div></div>
+      <div style="color:var(--text3);font-size:13px;" id="session-counter">— / —</div>
+    </div>
+    <div class="flash-wrap">
+      <div class="bar-bg"><div class="bar-fill" id="session-bar" style="width:0%"></div></div>
+      <div id="v-empty" style="display:none;text-align:center;padding:40px 20px;">
+        <i class="ti ti-checks" style="font-size:48px;color:var(--blue-dim);margin-bottom:14px;display:block;"></i>
+        <div style="color:var(--text2);font-size:16px;font-weight:600;margin-bottom:8px;">Sin tarjetas pendientes</div>
+        <div style="color:var(--text3);font-size:13px;line-height:1.6;">Agrega tarjetas tocando un mazo en Inicio.</div>
+        <button class="btn btn-outline" style="margin-top:16px;" onclick="goTo('inicio')"><i class="ti ti-home"></i> Ir a Inicio</button>
+      </div>
+      <div id="v-front" style="display:none;flex-direction:column;gap:12px;">
+        <div class="flash-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="flash-tag" id="f-tag"></span>
+            <span style="background:var(--bg4);color:var(--text3);font-size:10px;padding:3px 9px;border-radius:20px;" id="f-mazo"></span>
+          </div>
+          <div class="flash-tema" id="f-tema"></div>
+          <div class="flash-q" id="f-q"></div>
+          <div id="f-img-wrap" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          <div class="flash-src"><i class="ti ti-book-2" style="font-size:11px;"></i><span id="f-src"></span></div>
+        </div>
+        <button class="btn btn-blue" onclick="doFlip()"><i class="ti ti-refresh"></i> Voltear tarjeta</button>
+      </div>
+      <div id="v-back" style="display:none;flex-direction:column;gap:12px;">
+        <div class="flash-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="flash-tag" id="b-tag"></span>
+            <span style="background:var(--bg4);color:var(--text3);font-size:10px;padding:3px 9px;border-radius:20px;" id="b-mazo"></span>
+          </div>
+          <div class="flash-tema" id="b-tema"></div>
+          <div class="flash-q-small" id="b-q"></div>
+          <div class="divider"></div>
+          <div class="answer-label">Respuesta</div>
+          <div class="flash-a" id="b-a"></div>
+          <div id="b-img-wrap" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          <div class="flash-src"><i class="ti ti-book-2" style="font-size:11px;"></i><span id="b-src"></span></div>
+        </div>
+        <div class="btn-row2">
+          <button class="btn btn-amber" onclick="pushToFront()"><i class="ti ti-flag-3"></i> Primero</button>
+          <button class="btn btn-blue" onclick="nextCard()"><i class="ti ti-arrow-right"></i> Siguiente</button>
+        </div>
+      </div>
+      <div id="v-done" style="display:none;flex-direction:column;gap:12px;padding-bottom:20px;">
+        <div style="text-align:center;padding:20px 0 10px;">
+          <i class="ti ti-circle-check" style="font-size:52px;color:var(--blue);margin-bottom:12px;display:block;"></i>
+          <div style="color:var(--text);font-size:20px;font-weight:700;margin-bottom:6px;">Sesión completada</div>
+          <div style="color:var(--text3);font-size:13px;">Buen trabajo repasando.</div>
+        </div>
+        <div class="done-stats">
+          <div class="done-stat"><div class="done-stat-val" style="color:var(--blue);" id="d-total">0</div><div class="done-stat-label">Repasadas</div></div>
+          <div class="done-stat"><div class="done-stat-val" style="color:var(--amber);" id="d-prior">0</div><div class="done-stat-label">Puestas de primero</div></div>
+        </div>
+        <button class="btn btn-outline" onclick="initSession()"><i class="ti ti-refresh"></i> Repetir sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ IMPORTAR ══ -->
+  <div class="screen" id="s-importar">
+    <div class="top-bar"><div class="top-title">Importar tarjetas</div></div>
+    <div class="content">
+      <div class="section-label" style="margin-bottom:10px;">¿Cómo quieres agregar?</div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="row-item" onclick="goTo('json')" style="padding:14px;">
+          <div class="row-left"><div style="width:40px;height:40px;border-radius:var(--radius-sm);background:var(--blue-dark);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:20px;flex-shrink:0;"><i class="ti ti-clipboard-text"></i></div><div><div class="row-title">Pegar JSON</div><div class="row-sub">Desde Claude o cualquier IA</div></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);"></i>
+        </div>
+        <div class="row-item" onclick="document.getElementById('file-input').click()" style="padding:14px;">
+          <div class="row-left"><div style="width:40px;height:40px;border-radius:var(--radius-sm);background:var(--blue-dark);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:20px;flex-shrink:0;"><i class="ti ti-upload"></i></div><div><div class="row-title">Subir archivo .json</div><div class="row-sub">Desde tu dispositivo o Drive</div></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);"></i>
+        </div>
+        <div class="row-item" onclick="document.getElementById('apkg-input').click()" style="padding:14px;">
+          <div class="row-left"><div style="width:40px;height:40px;border-radius:var(--radius-sm);background:var(--blue-dark);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:20px;flex-shrink:0;"><i class="ti ti-cards"></i></div><div><div class="row-title">Importar desde Anki (.apkg)</div><div class="row-sub">Convierte tus mazos de Anki</div></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);"></i>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept=".json" style="display:none;" onchange="handleFile(this)">
+      <input type="file" id="apkg-input" accept=".apkg" style="display:none;" onchange="handleApkgFile(this)">
+      <div style="background:var(--blue-dark);border-radius:var(--radius);padding:13px 14px;margin-bottom:12px;">
+        <div style="color:var(--blue);font-size:11px;font-weight:700;margin-bottom:3px;">Mazo destino activo</div>
+        <div style="color:var(--text2);font-size:14px;font-weight:500;" id="import-mazo-active">Cirugía general</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:var(--radius);padding:13px 14px;">
+        <div class="section-label" style="margin-bottom:8px;">Formato JSON</div>
+        <div style="background:var(--bg);border-radius:var(--radius-sm);padding:11px;font-family:monospace;font-size:11px;color:var(--text3);line-height:1.7;">{ "tema": "Pancreatitis",<br>&nbsp;"mazo": "Cirugia general",<br>&nbsp;"fuente": "Schwartz's Cap.33",<br>&nbsp;"tarjetas": [<br>&nbsp;&nbsp;{ "seccion": "Fisiopatología",<br>&nbsp;&nbsp;&nbsp;"pregunta": "...",<br>&nbsp;&nbsp;&nbsp;"respuesta": "...",<br>&nbsp;&nbsp;&nbsp;"pagina": "1320" }<br>&nbsp;] }</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ IMPORTAR ANKI ══ -->
+  <div class="screen" id="s-anki">
+    <div class="top-bar sub-screen">
+      <button class="back-btn" onclick="goTo('importar')"><i class="ti ti-arrow-left"></i> Importar</button>
+      <div class="top-title" style="font-size:15px;">Importar desde Anki</div>
+      <div style="width:70px;"></div>
+    </div>
+    <div class="content">
+      <div id="anki-loading" style="display:none;text-align:center;padding:50px 20px;">
+        <div class="spinner" style="margin:0 auto 14px;width:26px;height:26px;border-width:3px;"></div>
+        <div style="color:var(--text2);font-size:14px;">Leyendo el archivo .apkg…</div>
+        <div style="color:var(--text3);font-size:12px;margin-top:6px;">Puede tardar unos segundos.</div>
+      </div>
+      <div id="anki-error" style="display:none;margin-bottom:10px;" class="error-banner"><i class="ti ti-alert-circle" style="color:var(--red);font-size:20px;flex-shrink:0;"></i><div style="color:var(--red);font-size:13px;" id="anki-error-msg"></div></div>
+      <div id="anki-preview" style="display:none;"></div>
+      <div id="anki-success" style="display:none;margin-top:10px;" class="success-banner"><i class="ti ti-circle-check" style="color:var(--green);font-size:22px;flex-shrink:0;"></i><div><div style="color:var(--green);font-size:13px;font-weight:700;">Tarjetas importadas</div><div style="color:var(--green);font-size:12px;margin-top:2px;" id="anki-success-msg"></div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ PEGAR JSON ══ -->
+  <div class="screen" id="s-json">
+    <div class="top-bar sub-screen">
+      <button class="back-btn" onclick="goTo('importar')"><i class="ti ti-arrow-left"></i> Importar</button>
+      <div class="top-title" style="font-size:15px;">Pegar JSON</div>
+      <div style="width:70px;"></div>
+    </div>
+    <div class="content">
+      <div class="input-label">Pega tu JSON aquí</div>
+      <textarea class="field json-area" id="json-input" placeholder='{ "tema": "...", "mazo": "...", "tarjetas": [...] }'></textarea>
+      <div class="btn-row2" style="margin-bottom:12px;">
+        <button class="btn btn-outline" onclick="clearJSON()"><i class="ti ti-x"></i> Limpiar</button>
+        <button class="btn btn-white" onclick="parseJSON()"><i class="ti ti-eye"></i> Vista previa</button>
+      </div>
+      <div id="json-error" style="display:none;margin-bottom:10px;" class="error-banner"><i class="ti ti-alert-circle" style="color:var(--red);font-size:20px;flex-shrink:0;"></i><div style="color:var(--red);font-size:13px;" id="json-error-msg"></div></div>
+      <div id="json-preview" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div class="section-label" style="margin-bottom:0;">Vista previa</div><span style="color:var(--blue);font-size:12px;font-weight:700;" id="preview-count"></span></div>
+        <div style="background:var(--bg3);border-radius:var(--radius);padding:11px 13px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;" id="preview-meta"></div>
+        <div id="preview-cards" style="max-height:220px;overflow-y:auto;margin-bottom:12px;"></div>
+        <button class="btn btn-blue" onclick="importJSON()"><i class="ti ti-circle-check"></i> Guardar al mazo</button>
+      </div>
+      <div id="json-success" style="display:none;margin-top:10px;" class="success-banner"><i class="ti ti-circle-check" style="color:var(--green);font-size:22px;flex-shrink:0;"></i><div><div style="color:var(--green);font-size:13px;font-weight:700;">Tarjetas importadas</div><div style="color:var(--green);font-size:12px;margin-top:2px;" id="json-success-msg"></div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ CONFIG ══ -->
+  <div class="screen" id="s-config">
+    <div class="top-bar"><div class="top-title">Configuración</div></div>
+    <div class="content">
+      <div class="section-label">Rotación activa</div>
+      <div class="row-list" style="margin-bottom:12px;">
+        <div class="row-item" onclick="openRotacionModal()">
+          <div class="row-left"><i class="ti ti-stethoscope row-icon"></i><div><div class="row-title" id="config-rotacion">Cirugía general</div><div class="row-sub">Toca para cambiar</div></div></div>
+          <div class="row-right">Cambiar <i class="ti ti-chevron-right"></i></div>
+        </div>
+      </div>
+      <div class="section-label">Apariencia</div>
+      <div class="row-list" style="margin-bottom:12px;">
+        <div class="row-item" style="border-bottom:none;">
+          <div class="row-left"><i class="ti ti-sun-moon row-icon"></i><div class="row-title">Tema</div></div>
+          <div style="display:flex;gap:6px;" id="tema-picker">
+            <span class="chip" style="cursor:pointer;" data-tema="light" onclick="setTheme('light')">Claro</span>
+            <span class="chip" style="cursor:pointer;" data-tema="dark" onclick="setTheme('dark')">Oscuro</span>
+            <span class="chip" style="cursor:pointer;" data-tema="auto" onclick="setTheme('auto')">Auto</span>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="section-label">Instalar app</div>
+      <div style="background:var(--blue-dark);border-radius:var(--radius);padding:14px;margin-bottom:12px;border:1px solid var(--blue-dim);">
+        <div style="color:var(--text);font-size:14px;font-weight:700;margin-bottom:4px;">Instalar MiniDoctors</div>
+        <div style="color:var(--text3);font-size:12px;margin-bottom:12px;line-height:1.6;"><b style="color:var(--text2);">Android:</b> Chrome → 3 puntos → "Agregar a pantalla de inicio"<br><b style="color:var(--text2);">iPhone:</b> Safari → Compartir → "Agregar a inicio"</div>
+        <button class="btn btn-blue" onclick="triggerInstall()"><i class="ti ti-device-mobile-down"></i> Instalar ahora</button>
+      </div>
+      <div class="section-label">Datos</div>
+      <div class="row-list" style="margin-bottom:12px;">
+        <div class="row-item" onclick="exportData()">
+          <div class="row-left"><i class="ti ti-download row-icon"></i><div><div class="row-title">Exportar tarjetas</div><div class="row-sub" id="export-count">0 tarjetas</div></div></div>
+          <div class="row-right"><i class="ti ti-chevron-right"></i></div>
+        </div>
+        <div class="row-item" id="export-anki-btn" onclick="openAnkiExportPicker()">
+          <div class="row-left"><i class="ti ti-cards row-icon"></i><div><div class="row-title">Exportar a Anki (.apkg)</div><div class="row-sub">Elige qué temas incluir</div></div></div>
+          <div class="row-right"><i class="ti ti-chevron-right"></i></div>
+        </div>
+        <div class="row-item" onclick="doLogout()">
+          <div class="row-left"><i class="ti ti-logout" style="color:var(--amber);font-size:20px;"></i><div><div class="row-title" style="color:var(--amber);">Cerrar sesión</div><div class="row-sub">Vuelve a pedir la contraseña</div></div></div>
+          <div class="row-right"><i class="ti ti-chevron-right"></i></div>
+        </div>
+        <div class="row-item" onclick="clearAllData()">
+          <div class="row-left"><i class="ti ti-trash" style="color:var(--red);font-size:20px;"></i><div><div class="row-title" style="color:var(--red);">Borrar todos los datos</div><div class="row-sub">Acción irreversible</div></div></div>
+          <div class="row-right"><i class="ti ti-chevron-right"></i></div>
+        </div>
+      </div>
+      <div style="color:var(--text4);font-size:11px;text-align:center;">MiniDoctors v1.0</div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar" id="nav-bar">
+    <button class="nav-item active" id="nav-inicio" onclick="goTo('inicio')"><i class="ti ti-layout-dashboard"></i><span>Inicio</span></button>
+    <button class="nav-item" id="nav-repasar" onclick="goTo('repasar')"><i class="ti ti-cards"></i><span>Repasar</span></button>
+    <button class="nav-item" id="nav-importar" onclick="goTo('importar')"><i class="ti ti-upload"></i><span>Importar</span></button>
+    <button class="nav-item" id="nav-config" onclick="goTo('config')"><i class="ti ti-settings"></i><span>Config</span></button>
+  </div>
+
+  <!-- MODAL ROTACIÓN -->
+  <div class="modal-overlay" id="modal-rotacion" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Selecciona tu rotación</div>
+      <div id="rotacion-list"></div>
+      <div style="margin-top:8px;">
+        <div class="input-label">Agregar rotación personalizada</div>
+        <div style="display:flex;gap:8px;">
+          <input class="field" type="text" id="custom-rotacion" placeholder="Ej: Neurología" style="margin-bottom:0;flex:1;">
+          <button class="btn btn-blue" style="width:auto;padding:11px 16px;" onclick="addCustomRotacion()"><i class="ti ti-plus"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO TEMA -->
+  <div class="modal-overlay" id="modal-nuevo-tema" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Nuevo tema</div>
+      <div class="input-label">Nombre del tema</div>
+      <input class="field" type="text" id="nuevo-tema-input" placeholder="Ej: Apendicitis aguda">
+      <div class="input-label">Fuente (opcional)</div>
+      <input class="field" type="text" id="nuevo-tema-fuente" placeholder="Ej: Schwartz's Cap. 30">
+      <button class="btn btn-blue" onclick="saveNuevoTema()"><i class="ti ti-plus"></i> Crear tema</button>
+    </div>
+  </div>
+
+  <!-- MODAL EXPORTAR A ANKI ── SELECCIÓN DE TEMAS -->
+  <div class="modal-overlay" id="modal-anki-picker" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Exportar a Anki</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="color:var(--text3);font-size:12px;">Elige qué temas incluir</span>
+        <span style="color:var(--blue);font-size:12px;cursor:pointer;" onclick="toggleAnkiPickerAll()" id="anki-picker-toggle-all">Seleccionar todo</span>
+      </div>
+      <div id="anki-picker-list" style="max-height:340px;overflow-y:auto;margin-bottom:14px;"></div>
+      <button class="btn btn-blue" id="anki-picker-export-btn" onclick="exportSelectedFromPicker()"><i class="ti ti-download"></i> Exportar seleccionados</button>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVA / EDITAR TARJETA -->
+  <div class="modal-overlay" id="modal-card" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modal-card-title">Nueva tarjeta</div>
+      <input type="hidden" id="edit-card-id">
+      <div class="input-label">Sección</div>
+      <select class="field" id="card-seccion">
+        <option>Definición</option><option>Fisiopatología</option><option>Presentación clínica</option>
+        <option>Diagnóstico</option><option>Tratamiento</option><option>Complicaciones</option>
+        <option>Farmacología</option><option>Anatomía</option><option>Procedimiento quirúrgico</option><option>Otro</option>
+      </select>
+      <div class="input-label">Pregunta</div>
+      <textarea class="field textarea" id="card-pregunta" placeholder="¿Cuál es el mecanismo de...?"></textarea>
+      <div id="card-img-pregunta-wrap" style="margin-bottom:8px;"></div>
+      <input type="file" id="card-img-pregunta-input" accept="image/*" style="display:none;" onchange="handleCardImageSelect(this,'pregunta')">
+      <button type="button" class="btn btn-outline" style="margin-bottom:14px;" onclick="document.getElementById('card-img-pregunta-input').click()"><i class="ti ti-photo-plus"></i> Agregar imagen a la pregunta</button>
+      <div class="input-label">Respuesta</div>
+      <textarea class="field textarea" id="card-respuesta" placeholder="La respuesta según el libro..."></textarea>
+      <div id="card-img-respuesta-wrap" style="margin-bottom:8px;"></div>
+      <input type="file" id="card-img-respuesta-input" accept="image/*" style="display:none;" onchange="handleCardImageSelect(this,'respuesta')">
+      <button type="button" class="btn btn-outline" style="margin-bottom:14px;" onclick="document.getElementById('card-img-respuesta-input').click()"><i class="ti ti-photo-plus"></i> Agregar imagen a la respuesta</button>
+      <div class="input-label">Página (opcional)</div>
+      <input class="field" type="text" id="card-pagina" placeholder="Ej: 1289">
+      <button class="btn btn-blue" onclick="saveCard()"><i class="ti ti-device-floppy"></i> Guardar tarjeta</button>
+      <div id="card-saved" style="display:none;margin-top:8px;" class="success-banner"><i class="ti ti-circle-check" style="color:var(--green);font-size:20px;flex-shrink:0;"></i><div style="color:var(--green);font-size:13px;font-weight:700;">Tarjeta guardada</div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+const PASSWORD = 'Minidoctors85';
+const DEFAULT_ROTACIONES = ['Cirugía general','Medicina interna','Ortopedia'];
+const MAZO_ICONS = { 'Cirugía general':'ti-scalpel','Medicina interna':'ti-heart-rate-monitor','Ortopedia':'ti-bone','Oftalmología':'ti-eye','Otorrinolaringología':'ti-ear','Anestesiología':'ti-needle','Ginecología y obstetricia':'ti-gender-female','Oncología':'ti-cell','Urología':'ti-droplet','Pediatría':'ti-baby-carriage','Reanimación / UCI':'ti-heartbeat' };
+const SECCIONES = ['Definición','Fisiopatología','Presentación clínica','Diagnóstico','Tratamiento','Complicaciones','Farmacología','Anatomía','Procedimiento quirúrgico','Otro'];
+
+let state = { rotaciones:[...DEFAULT_ROTACIONES], rotacionActiva:'Cirugía general', mazos:{}, progreso:{ doneHoy:0, totalHoy:0, fecha:'' }, config:{ tema:'auto' } };
+let currentMazo = '', currentTema = '', editingCardId = null;
+let sessionQueue = [], sessionIdx = 0, sessionStats = {total:0,priorizadas:0};
+
+function getMazoIcon(r){ return MAZO_ICONS[r]||'ti-stethoscope'; }
+
+// ── ALMACENAMIENTO (IndexedDB) ──
+const IDB_NAME='minidoctors_db', IDB_VERSION=1;
+let _idbPromise=null;
+function idbOpen(){
+  if(_idbPromise) return _idbPromise;
+  _idbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open(IDB_NAME, IDB_VERSION);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if(!db.objectStoreNames.contains('images')) db.createObjectStore('images');
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return _idbPromise;
+}
+function idbGet(store,key){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const req=db.transaction(store,'readonly').objectStore(store).get(key);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  }));
+}
+function idbSet(store,key,value){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction(store,'readwrite');
+    tx.objectStore(store).put(value,key);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  }));
+}
+function idbDelete(store,key){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction(store,'readwrite');
+    tx.objectStore(store).delete(key);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  }));
+}
+function idbAllKeys(store){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const req=db.transaction(store,'readonly').objectStore(store).getAllKeys();
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  }));
+}
+function idbClearAll(){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction(['kv','images'],'readwrite');
+    tx.objectStore('kv').clear(); tx.objectStore('images').clear();
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  }));
+}
+
+let _saveTimer=null;
+function saveState(){
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(()=>{ idbSet('kv','state',state).catch(()=>{}); }, 150);
+}
+async function loadState(){
+  try{
+    const stored=await idbGet('kv','state');
+    if(stored){
+      state={...state,...stored};
+    } else {
+      const legacy=localStorage.getItem('md_v3');
+      if(legacy){
+        try{ const p=JSON.parse(legacy); state={...state,...p}; }catch(e){}
+        await idbSet('kv','state',state);
+        localStorage.removeItem('md_v3');
+      }
+    }
+  }catch(e){}
+  state.rotaciones.forEach(r=>{ if(!state.mazos[r]) state.mazos[r]={}; });
+  if(!state.config.tema) state.config.tema='auto';
+  applyTheme();
+}
+
+// ── IMÁGENES (IndexedDB, comprimidas) ──
+function compressImageBlob(blob, maxDim, quality){
+  maxDim=maxDim||800; quality=quality||0.72;
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(blob);
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>maxDim||h>maxDim){ if(w>h){h=Math.round(h*maxDim/w);w=maxDim;} else {w=Math.round(w*maxDim/h);h=maxDim;} }
+      const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(out=>{ if(out) resolve(out); else reject(new Error('No se pudo procesar la imagen.')); }, 'image/jpeg', quality);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error('Imagen inválida.')); };
+    img.src=url;
+  });
+}
+async function storeImage(blob, maxDim, quality){
+  const compressed=await compressImageBlob(blob, maxDim, quality);
+  const id='img_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  await idbSet('images', id, compressed);
+  return id;
+}
+async function getImageBlob(id){
+  try{ return await idbGet('images', id); }catch(e){ return null; }
+}
+function deleteImages(ids){
+  (ids||[]).forEach(id=>{ if(id) idbDelete('images', id).catch(()=>{}); });
+}
+
+// ── TEMA (claro/oscuro) ──
+function applyTheme(){
+  const t=state.config.tema||'auto';
+  const resolved = t==='auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : t;
+  document.documentElement.setAttribute('data-theme', resolved);
+  const meta=document.getElementById('meta-theme-color');
+  if(meta) meta.setAttribute('content', resolved==='dark'?'#232321':'#F1EFE8');
+}
+function setTheme(t){ state.config.tema=t; saveState(); applyTheme(); renderConfig(); }
+if(window.matchMedia){
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(state.config.tema==='auto') applyTheme(); });
+}
+
+// ── LOGIN ──
+function doLogin(){
+  const val = document.getElementById('login-input').value;
+  if(val === PASSWORD){
+    localStorage.setItem('md_auth','1');
+    document.getElementById('s-login').classList.remove('active');
+    document.getElementById('nav-bar').style.display='';
+    goTo('inicio');
+  } else {
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('login-input').value='';
+  }
+}
+function toggleLoginVisibility(){
+  const inp=document.getElementById('login-input');
+  const icon=document.getElementById('eye-icon');
+  if(inp.type==='password'){ inp.type='text'; icon.className='ti ti-eye-off'; }
+  else { inp.type='password'; icon.className='ti ti-eye'; }
+}
+function doLogout(){ localStorage.removeItem('md_auth'); location.reload(); }
+function checkAuth(){
+  if(localStorage.getItem('md_auth')==='1'){
+    document.getElementById('s-login').classList.remove('active');
+    document.getElementById('nav-bar').style.display='';
+    goTo('inicio');
+  } else {
+    document.getElementById('nav-bar').style.display='none';
+  }
+}
+
+// ── NAV ──
+const NAV_SCREENS=['inicio','repasar','importar','config'];
+const ALL_SCREENS=['inicio','temas','cards','repasar','importar','json','config','marcadas','anki'];
+function goTo(s, keepQueue){
+  ALL_SCREENS.forEach(x=>{ const el=document.getElementById('s-'+x); if(el) el.classList.remove('active'); });
+  NAV_SCREENS.forEach(x=>{ const el=document.getElementById('nav-'+x); if(el) el.classList.remove('active'); });
+  const t=document.getElementById('s-'+s); if(t) t.classList.add('active');
+  const n=document.getElementById('nav-'+s); if(n) n.classList.add('active');
+  const fab = document.querySelector('.fab');
+  if(fab) fab.style.display = (s==='temas'||s==='cards') ? 'flex' : 'none';
+  if(s==='inicio') renderDashboard();
+  if(s==='repasar' && !keepQueue) initSession();
+  if(s==='repasar' && keepQueue) { hideAllViews(); if(sessionQueue.length===0){ document.getElementById('v-empty').style.display='block'; document.getElementById('session-counter').textContent='0 tarjetas'; } else loadCard(); }
+  if(s==='config') renderConfig();
+  if(s==='importar') document.getElementById('import-mazo-active').textContent=state.rotacionActiva;
+  if(s==='temas') renderTemas();
+  if(s==='cards') renderCards();
+  if(s==='marcadas') renderMarcadas();
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const mazo = state.mazos[state.rotacionActiva]||{};
+  const allCards = Object.values(mazo).flat();
+  const total = allCards.length;
+  const today = new Date().toDateString();
+  if(state.progreso.fecha!==today){ state.progreso.doneHoy=0; state.progreso.fecha=today; }
+  const done=state.progreso.doneHoy, pending=Math.max(0,total-done);
+  const pct=total>0?Math.round((done/total)*100):0;
+  document.getElementById('dash-pct').textContent=pct+'%';
+  document.getElementById('dash-pct-sub').textContent=done+' de '+total+' repasadas hoy';
+  document.getElementById('dash-pending').textContent=pending+' pendiente'+(pending!==1?'s':'');
+  document.getElementById('dash-time').textContent='~'+Math.round(pending*0.7)+' min restantes';
+  const ring=document.getElementById('dash-ring');
+  if(ring) ring.style.strokeDashoffset=(138.2*(1-pct/100)).toFixed(1);
+  renderMazosList();
+  const marcadasCount=getMarcadas().length;
+  const entryEl=document.getElementById('marcadas-entry');
+  if(entryEl) entryEl.style.display=marcadasCount>0?'block':'none';
+  const entryText=document.getElementById('marcadas-entry-text');
+  if(entryText) entryText.textContent=marcadasCount+' tarjeta'+(marcadasCount!==1?'s':'')+' marcada'+(marcadasCount!==1?'s':'');
+  if(document.getElementById('export-count')) document.getElementById('export-count').textContent=Object.values(state.mazos).reduce((a,m)=>a+Object.values(m).flat().length,0)+' tarjetas';
+}
+
+function renderMazosList(){
+  const list=document.getElementById('mazos-list'); if(!list) return;
+  list.innerHTML='';
+  state.rotaciones.forEach(r=>{
+    const mazo=state.mazos[r]||{};
+    const count=Object.values(mazo).flat().length;
+    const temas=Object.keys(mazo).length;
+    const isActive=r===state.rotacionActiva;
+    const icon=getMazoIcon(r);
+    const row=document.createElement('div');
+    row.className='mazo-row';
+    row.onclick=()=>{ currentMazo=r; goTo('temas'); };
+    const iconColor = isActive ? 'var(--on-blue)' : 'var(--text3)';
+    const bgColor = isActive ? 'var(--blue)' : 'var(--bg4)';
+    const titleColor = isActive ? 'var(--text)' : 'var(--text2)';
+    const fontWeight = isActive ? '700' : '500';
+    const temaStr = temas !== 1 ? 's' : '';
+    const cardStr = count !== 1 ? 's' : '';
+    row.innerHTML = '<div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:44px;border-radius:12px;background:'+bgColor+';display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti '+icon+'" style="font-size:22px;color:'+iconColor+';"></i></div><div><div style="color:'+titleColor+';font-size:13px;font-weight:'+fontWeight+';">'+r+'</div><div style="color:var(--text3);font-size:11px;margin-top:1px;">'+temas+' tema'+temaStr+' · '+count+' tarjeta'+cardStr+'</div></div></div><i class="ti ti-chevron-right" style="color:var(--text4);font-size:18px;"></i>';
+    list.appendChild(row);
+  });
+}
+
+// ── TEMAS ──
+function renderTemas(){
+  const mazo=state.mazos[currentMazo]||{};
+  const temas=Object.keys(mazo);
+  document.getElementById('temas-title').textContent=currentMazo;
+  document.getElementById('temas-sub').textContent=temas.length+' tema'+(temas.length!==1?'s':'');
+  const content=document.getElementById('temas-content');
+  content.innerHTML='';
+  if(temas.length===0){
+    content.innerHTML=`<div style="text-align:center;padding:40px 20px;"><i class="ti ti-books" style="font-size:48px;color:var(--blue-dim);margin-bottom:14px;display:block;"></i><div style="color:var(--text2);font-size:16px;font-weight:600;margin-bottom:8px;">Sin temas aún</div><div style="color:var(--text3);font-size:13px;line-height:1.6;">Toca el botón + para agregar tu primer tema.</div></div>`;
+    return;
+  }
+  const list=document.createElement('div');
+  list.className='row-list';
+  temas.forEach(t=>{
+    const cards=(mazo[t]||[]).length;
+    const row=document.createElement('div');
+    row.className='tema-row';
+    row.onclick=()=>{ currentTema=t; goTo('cards'); };
+    const tStr=cards!==1?'s':'';row.innerHTML='<div style="display:flex;align-items:center;gap:12px;"><div style="width:38px;height:38px;border-radius:10px;background:var(--blue-dark);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ti-book-2" style="font-size:18px;color:var(--blue);"></i></div><div><div style="color:var(--text2);font-size:13px;font-weight:500;">'+t+'</div><div style="color:var(--text3);font-size:11px;margin-top:1px;">'+cards+' tarjeta'+tStr+'</div></div></div><div style="display:flex;align-items:center;gap:6px;"><button class="action-btn" onclick="event.stopPropagation();renameTema(this.dataset.t)" data-t="'+t+'"><i class="ti ti-edit action-edit"></i></button><button class="action-btn" onclick="event.stopPropagation();deleteTema(this.dataset.t)" data-t="'+t+'"><i class="ti ti-trash action-delete"></i></button><i class="ti ti-chevron-right" style="color:var(--text4);font-size:18px;"></i></div>';
+    list.appendChild(row);
+  });
+  content.appendChild(list);
+}
+
+function deleteTema(el){
+  const t = typeof el === 'string' ? el : el.dataset.t;
+  if(!confirm('¿Eliminar el tema "'+t+'" y todas sus tarjetas?')) return;
+  delete state.mazos[currentMazo][t];
+  saveState(); renderTemas();
+}
+
+function renameTema(oldName){
+  const newName=(prompt('Nuevo nombre para "'+oldName+'":', oldName)||'').trim();
+  if(!newName || newName===oldName) return;
+  const mazo=state.mazos[currentMazo];
+  if(mazo[newName]){ alert('Ya existe un tema con ese nombre en este mazo.'); return; }
+  mazo[newName]=mazo[oldName]||[];
+  delete mazo[oldName];
+  mazo[newName].forEach(c=>{ c.tema=newName; });
+  if(currentTema===oldName) currentTema=newName;
+  saveState();
+  renderTemas();
+}
+
+function openNuevoTemaModal(){
+  document.getElementById('nuevo-tema-input').value='';
+  document.getElementById('nuevo-tema-fuente').value='';
+  document.getElementById('modal-nuevo-tema').style.display='flex';
+  setTimeout(()=>document.getElementById('nuevo-tema-input').focus(),100);
+}
+
+function saveNuevoTema(){
+  const name=document.getElementById('nuevo-tema-input').value.trim();
+  if(!name){ alert('Escribe el nombre del tema.'); return; }
+  if(!state.mazos[currentMazo]) state.mazos[currentMazo]={};
+  if(!state.mazos[currentMazo][name]) state.mazos[currentMazo][name]=[];
+  document.getElementById('modal-nuevo-tema').style.display='none';
+  saveState();
+  currentTema=name;
+  goTo('cards');
+}
+
+// ── TARJETAS ──
+function renderCards(){
+  const cards=(state.mazos[currentMazo]&&state.mazos[currentMazo][currentTema])||[];
+  document.getElementById('cards-title').textContent=currentTema;
+  document.getElementById('cards-sub').textContent=cards.length+' tarjeta'+(cards.length!==1?'s':'');
+  const content=document.getElementById('cards-content');
+  content.innerHTML='';
+  if(cards.length===0){
+    content.innerHTML=`<div style="text-align:center;padding:40px 20px;"><i class="ti ti-cards" style="font-size:48px;color:var(--blue-dim);margin-bottom:14px;display:block;"></i><div style="color:var(--text2);font-size:16px;font-weight:600;margin-bottom:8px;">Sin tarjetas aún</div><div style="color:var(--text3);font-size:13px;line-height:1.6;">Toca el botón + para crear tu primera tarjeta.</div></div>`;
+    return;
+  }
+  const repBtn=document.createElement('button');
+  repBtn.className='btn btn-outline';
+  repBtn.style.cssText='margin-bottom:8px;';
+  repBtn.innerHTML='<i class="ti ti-cards"></i> Repasar solo este tema';
+  repBtn.onclick=()=>{ initSessionForTema(currentMazo, currentTema); goTo('repasar', true); };
+  content.appendChild(repBtn);
+  const exportBtn=document.createElement('button');
+  exportBtn.className='btn btn-outline';
+  exportBtn.id='export-tema-anki-btn';
+  exportBtn.style.cssText='margin-bottom:12px;';
+  exportBtn.innerHTML='<i class="ti ti-download"></i> Exportar este tema a Anki';
+  exportBtn.onclick=()=>{ exportToAnki([{mazo:currentMazo,tema:currentTema}], 'export-tema-anki-btn'); };
+  content.appendChild(exportBtn);
+  const list=document.createElement('div');
+  list.className='row-list';
+  cards.forEach((c,i)=>{
+    const row=document.createElement('div');
+    row.className='card-item';
+    const cSeccion = c.seccion || 'Tarjeta';
+    const cPregunta = c.pregunta || '';
+    const cRespuesta = (c.respuesta || '').substring(0, 80) + (c.respuesta && c.respuesta.length > 80 ? '...' : '');
+    const cPagina = c.pagina ? '<div style="color:var(--text4);font-size:10px;margin-top:4px;">p. '+c.pagina+'</div>' : '';
+    const upDisabled = i===0 ? 'style="opacity:0.3;pointer-events:none;"' : '';
+    const downDisabled = i===cards.length-1 ? 'style="opacity:0.3;pointer-events:none;"' : '';
+    row.innerHTML = '<div style="display:flex;flex-direction:column;gap:2px;padding-top:2px;"><button class="action-btn" '+upDisabled+' onclick="moveCardUp('+i+')"><i class="ti ti-chevron-up" style="color:var(--text3);font-size:16px;"></i></button><button class="action-btn" '+downDisabled+' onclick="moveCardDown('+i+')"><i class="ti ti-chevron-down" style="color:var(--text3);font-size:16px;"></i></button></div><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;"><span style="background:var(--blue-dark);color:var(--blue);font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;white-space:nowrap;">'+cSeccion+'</span></div><div style="color:var(--text2);font-size:13px;font-weight:500;line-height:1.4;margin-bottom:4px;">'+cPregunta+'</div><div style="color:var(--text3);font-size:11px;line-height:1.4;">'+cRespuesta+'</div>'+cPagina+'</div><div class="card-actions"><button class="action-btn" onclick="editCard('+i+')"><i class="ti ti-edit action-edit"></i></button><button class="action-btn" onclick="deleteCard('+i+')"><i class="ti ti-trash action-delete"></i></button></div>';
+    list.appendChild(row);
+  });
+  content.appendChild(list);
+}
+
+let cardImgPreguntaIds=[], cardImgRespuestaIds=[];
+async function renderCardImgPreview(side){
+  const wrap=document.getElementById('card-img-'+side+'-wrap');
+  const ids = side==='pregunta'?cardImgPreguntaIds:cardImgRespuestaIds;
+  wrap.innerHTML='';
+  for(const id of ids){
+    const blob=await getImageBlob(id);
+    if(!blob) continue;
+    const url=URL.createObjectURL(blob);
+    const box=document.createElement('div');
+    box.style.cssText='position:relative;display:inline-block;margin-right:8px;';
+    box.innerHTML='<img src="'+url+'" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:0.5px solid var(--blue-dim);">';
+    const rm=document.createElement('button');
+    rm.type='button';
+    rm.style.cssText='position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:10px;line-height:20px;padding:0;cursor:pointer;';
+    rm.innerHTML='<i class="ti ti-x" style="font-size:12px;"></i>';
+    rm.addEventListener('click',()=>removeCardImage(side,id));
+    box.appendChild(rm);
+    wrap.appendChild(box);
+  }
+}
+function removeCardImage(side,id){
+  deleteImages([id]);
+  if(side==='pregunta') cardImgPreguntaIds=cardImgPreguntaIds.filter(x=>x!==id);
+  else cardImgRespuestaIds=cardImgRespuestaIds.filter(x=>x!==id);
+  renderCardImgPreview(side);
+}
+async function handleCardImageSelect(input, side){
+  const file=input.files[0]; input.value=''; if(!file) return;
+  try{
+    const id=await storeImage(file);
+    if(side==='pregunta'){ deleteImages(cardImgPreguntaIds); cardImgPreguntaIds=[id]; }
+    else { deleteImages(cardImgRespuestaIds); cardImgRespuestaIds=[id]; }
+    renderCardImgPreview(side);
+  }catch(e){ alert('No se pudo procesar la imagen.'); }
+}
+
+function openNuevaCardModal(){
+  editingCardId=null;
+  document.getElementById('modal-card-title').textContent='Nueva tarjeta';
+  document.getElementById('edit-card-id').value='';
+  document.getElementById('card-seccion').value='Definición';
+  document.getElementById('card-pregunta').value='';
+  document.getElementById('card-respuesta').value='';
+  document.getElementById('card-pagina').value='';
+  document.getElementById('card-saved').style.display='none';
+  cardImgPreguntaIds=[]; cardImgRespuestaIds=[];
+  document.getElementById('card-img-pregunta-wrap').innerHTML='';
+  document.getElementById('card-img-respuesta-wrap').innerHTML='';
+  document.getElementById('modal-card').style.display='flex';
+  setTimeout(()=>document.getElementById('card-pregunta').focus(),100);
+}
+
+function editCard(i){
+  const cards=state.mazos[currentMazo][currentTema]||[];
+  const c=cards[i];
+  editingCardId=i;
+  document.getElementById('modal-card-title').textContent='Editar tarjeta';
+  document.getElementById('edit-card-id').value=i;
+  document.getElementById('card-seccion').value=c.seccion||'Definición';
+  document.getElementById('card-pregunta').value=c.pregunta||'';
+  document.getElementById('card-respuesta').value=c.respuesta||'';
+  document.getElementById('card-pagina').value=c.pagina||'';
+  document.getElementById('card-saved').style.display='none';
+  cardImgPreguntaIds=[...(c.imagenesPregunta||[])];
+  cardImgRespuestaIds=[...(c.imagenesRespuesta||[])];
+  renderCardImgPreview('pregunta'); renderCardImgPreview('respuesta');
+  document.getElementById('modal-card').style.display='flex';
+}
+
+function saveCard(){
+  const pregunta=document.getElementById('card-pregunta').value.trim();
+  const respuesta=document.getElementById('card-respuesta').value.trim();
+  if(!pregunta||!respuesta){ alert('Completa pregunta y respuesta.'); return; }
+  if(!state.mazos[currentMazo]) state.mazos[currentMazo]={};
+  if(!state.mazos[currentMazo][currentTema]) state.mazos[currentMazo][currentTema]=[];
+  const prevCard = editingCardId!==null ? state.mazos[currentMazo][currentTema][editingCardId] : null;
+  const card={ id:prevCard?prevCard.id:'c_'+Date.now(), tema:currentTema, mazo:currentMazo, seccion:document.getElementById('card-seccion').value, pregunta, respuesta, fuente:document.getElementById('nuevo-tema-fuente')?.value||(prevCard?prevCard.fuente:''), pagina:document.getElementById('card-pagina').value.trim(), imagenesPregunta:[...cardImgPreguntaIds], imagenesRespuesta:[...cardImgRespuestaIds] };
+  if(prevCard && prevCard.prioridad) card.prioridad=true;
+  if(editingCardId!==null){ state.mazos[currentMazo][currentTema][editingCardId]=card; }
+  else { state.mazos[currentMazo][currentTema].push(card); }
+  saveState();
+  document.getElementById('card-pregunta').value='';
+  document.getElementById('card-respuesta').value='';
+  document.getElementById('card-pagina').value='';
+  editingCardId=null;
+  cardImgPreguntaIds=[]; cardImgRespuestaIds=[];
+  document.getElementById('modal-card-title').textContent='Nueva tarjeta';
+  const s=document.getElementById('card-saved');
+  s.style.display='flex'; setTimeout(()=>{ s.style.display='none'; },1800);
+  renderCards();
+}
+
+function deleteCard(i){
+  if(!confirm('¿Eliminar esta tarjeta?')) return;
+  const c=state.mazos[currentMazo][currentTema][i];
+  if(c) deleteImages([...(c.imagenesPregunta||[]),...(c.imagenesRespuesta||[])]);
+  state.mazos[currentMazo][currentTema].splice(i,1);
+  saveState(); renderCards();
+}
+
+// ── ORDEN MANUAL ──
+function moveCardUp(i){
+  const cards=state.mazos[currentMazo][currentTema];
+  if(i<=0) return;
+  [cards[i-1],cards[i]]=[cards[i],cards[i-1]];
+  saveState(); renderCards();
+}
+function moveCardDown(i){
+  const cards=state.mazos[currentMazo][currentTema];
+  if(i>=cards.length-1) return;
+  [cards[i+1],cards[i]]=[cards[i],cards[i+1]];
+  saveState(); renderCards();
+}
+
+// ── TARJETAS MARCADAS ──
+function getMarcadas(){
+  const list=[];
+  Object.keys(state.mazos).forEach(mazo=>{
+    Object.keys(state.mazos[mazo]).forEach(tema=>{
+      state.mazos[mazo][tema].forEach(c=>{ if(c.prioridad) list.push(c); });
+    });
+  });
+  return list;
+}
+function renderMarcadas(){
+  const list=getMarcadas();
+  document.getElementById('marcadas-sub').textContent=list.length+' tarjeta'+(list.length!==1?'s':'');
+  const content=document.getElementById('marcadas-content');
+  content.innerHTML='';
+  if(list.length===0){
+    content.innerHTML=`<div style="text-align:center;padding:40px 20px;"><i class="ti ti-flag-3" style="font-size:48px;color:var(--blue-dim);margin-bottom:14px;display:block;"></i><div style="color:var(--text2);font-size:16px;font-weight:600;margin-bottom:8px;">Sin tarjetas marcadas</div><div style="color:var(--text3);font-size:13px;line-height:1.6;">Toca "Primero" en una tarjeta durante el repaso para guardarla aquí como referencia rápida.</div></div>`;
+    return;
+  }
+  const wrap=document.createElement('div');
+  wrap.className='row-list';
+  list.forEach(c=>{
+    const row=document.createElement('div');
+    row.className='card-item';
+    row.style.cssText='flex-direction:column;align-items:stretch;gap:8px;';
+
+    const head=document.createElement('div');
+    head.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;gap:8px;cursor:pointer;';
+    const headText=document.createElement('div');
+    headText.style.cssText='flex:1;min-width:0;';
+    headText.innerHTML='<div style="color:var(--text4);font-size:10px;margin-bottom:3px;">'+(c.mazo||'')+' · '+(c.tema||'')+'</div><div style="color:var(--text2);font-size:13px;font-weight:500;line-height:1.4;">'+(c.pregunta||'')+'</div>';
+    const icon=document.createElement('i');
+    icon.className='ti ti-chevron-down';
+    icon.style.cssText='color:var(--text4);font-size:16px;flex-shrink:0;margin-top:2px;';
+    head.appendChild(headText); head.appendChild(icon);
+
+    const body=document.createElement('div');
+    body.style.cssText='display:none;color:var(--text3);font-size:12px;line-height:1.6;border-top:0.5px solid var(--blue-dim);padding-top:8px;';
+    body.textContent=c.respuesta||'';
+
+    head.addEventListener('click',()=>{
+      const open=body.style.display==='block';
+      body.style.display=open?'none':'block';
+      icon.className='ti '+(open?'ti-chevron-down':'ti-chevron-up');
+    });
+
+    const actions=document.createElement('div');
+    actions.style.cssText='display:flex;justify-content:flex-end;';
+    const unmarkBtn=document.createElement('button');
+    unmarkBtn.className='action-btn';
+    unmarkBtn.innerHTML='<i class="ti ti-flag-off" style="color:var(--amber);font-size:17px;"></i>';
+    unmarkBtn.addEventListener('click',()=>unmarkCard(c.id));
+    actions.appendChild(unmarkBtn);
+
+    row.appendChild(head); row.appendChild(body); row.appendChild(actions);
+    wrap.appendChild(row);
+  });
+  content.appendChild(wrap);
+  const btn=document.createElement('button');
+  btn.className='btn btn-blue';
+  btn.style.cssText='margin-top:14px;';
+  btn.innerHTML='<i class="ti ti-cards"></i> Iniciar repaso de marcadas';
+  btn.addEventListener('click',()=>{ initSesionMarcadas(); goTo('repasar',true); });
+  content.appendChild(btn);
+}
+function unmarkCard(id){
+  Object.keys(state.mazos).forEach(mazo=>{
+    Object.keys(state.mazos[mazo]).forEach(tema=>{
+      const c=state.mazos[mazo][tema].find(x=>x.id===id);
+      if(c) c.prioridad=false;
+    });
+  });
+  saveState(); renderMarcadas(); renderDashboard();
+}
+function initSesionMarcadas(){
+  const list=getMarcadas();
+  document.getElementById('repasar-title').textContent='Marcadas';
+  document.getElementById('repasar-sub').textContent='Referencia rápida';
+  sessionQueue=[...list]; sessionIdx=0; sessionStats={total:0,priorizadas:0};
+}
+
+// ── SESIÓN ──
+function initSession(){
+  const mazo=state.mazos[state.rotacionActiva]||{};
+  const all=Object.values(mazo).flat();
+  document.getElementById('repasar-title').textContent=state.rotacionActiva;
+  document.getElementById('repasar-sub').textContent='Sesión de hoy';
+  sessionQueue=[...all]; sessionIdx=0; sessionStats={total:0,priorizadas:0};
+  hideAllViews();
+  if(sessionQueue.length===0){ document.getElementById('v-empty').style.display='block'; document.getElementById('session-counter').textContent='0 tarjetas'; return; }
+  loadCard();
+}
+
+function initSessionForTema(mazo, tema){
+  const cards=(state.mazos[mazo]&&state.mazos[mazo][tema])||[];
+  document.getElementById('repasar-title').textContent=tema;
+  document.getElementById('repasar-sub').textContent=mazo;
+  sessionQueue=[...cards]; sessionIdx=0; sessionStats={total:0,priorizadas:0};
+}
+
+function hideAllViews(){ ['v-empty','v-front','v-back','v-done'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; }); }
+function showView(v){ hideAllViews(); const el=document.getElementById('v-'+v); if(el){el.style.display='flex';el.style.flexDirection='column';el.style.gap='12px';} }
+
+let _cardObjUrls=[];
+function loadCard(){
+  if(sessionIdx>=sessionQueue.length){showDone();return;}
+  const c=sessionQueue[sessionIdx];
+  const pct=Math.round((sessionIdx/sessionQueue.length)*100);
+  document.getElementById('session-bar').style.width=pct+'%';
+  document.getElementById('session-counter').textContent=(sessionIdx+1)+' / '+sessionQueue.length;
+  document.getElementById('f-tag').textContent=c.seccion||'Tarjeta';
+  document.getElementById('f-mazo').textContent=c.mazo||state.rotacionActiva;
+  document.getElementById('f-tema').textContent=c.tema||'';
+  document.getElementById('f-q').textContent=c.pregunta||'';
+  document.getElementById('f-src').textContent=c.fuente?(c.fuente+(c.pagina?' · p.'+c.pagina:'')):'';
+  document.getElementById('b-tag').textContent=c.seccion||'Tarjeta';
+  document.getElementById('b-mazo').textContent=c.mazo||state.rotacionActiva;
+  document.getElementById('b-tema').textContent=c.tema||'';
+  document.getElementById('b-q').textContent=c.pregunta||'';
+  document.getElementById('b-a').textContent=c.respuesta||'';
+  document.getElementById('b-src').textContent=c.fuente?(c.fuente+(c.pagina?' · p.'+c.pagina:'')):'';
+  _cardObjUrls.forEach(u=>URL.revokeObjectURL(u)); _cardObjUrls=[];
+  loadCardImages(document.getElementById('f-img-wrap'), c.imagenesPregunta);
+  loadCardImages(document.getElementById('b-img-wrap'), c.imagenesRespuesta);
+  showView('front');
+}
+async function loadCardImages(wrap, ids){
+  wrap.innerHTML='';
+  if(!ids || !ids.length) return;
+  for(const id of ids){
+    const blob=await getImageBlob(id);
+    if(!blob) continue;
+    const url=URL.createObjectURL(blob);
+    _cardObjUrls.push(url);
+    const img=document.createElement('img');
+    img.src=url;
+    img.style.cssText='max-width:100%;border-radius:var(--radius-sm);border:0.5px solid var(--blue-dim);';
+    wrap.appendChild(img);
+  }
+}
+
+function doFlip(){ showView('back'); }
+
+function pushToFront(){
+  const c=sessionQueue[sessionIdx];
+  c.prioridad=true;
+  const deck=state.mazos[c.mazo]&&state.mazos[c.mazo][c.tema];
+  if(deck){
+    const idx=deck.findIndex(x=>x.id===c.id);
+    if(idx>0){ const [card]=deck.splice(idx,1); deck.unshift(card); }
+  }
+  sessionStats.priorizadas++;
+  state.progreso.doneHoy++;
+  sessionStats.total++;
+  saveState(); sessionIdx++; loadCard();
+}
+function nextCard(){
+  state.progreso.doneHoy++;
+  sessionStats.total++;
+  saveState(); sessionIdx++; loadCard();
+}
+
+function showDone(){
+  document.getElementById('session-bar').style.width='100%';
+  document.getElementById('session-counter').textContent='✓ Listo';
+  document.getElementById('d-total').textContent=sessionStats.total;
+  document.getElementById('d-prior').textContent=sessionStats.priorizadas;
+  showView('done'); renderDashboard();
+}
+
+// ── IMPORTAR ──
+let pendingImport=null;
+function clearJSON(){ document.getElementById('json-input').value=''; document.getElementById('json-preview').style.display='none'; document.getElementById('json-error').style.display='none'; document.getElementById('json-success').style.display='none'; pendingImport=null; }
+function parseJSON(){
+  const raw=document.getElementById('json-input').value.trim();
+  document.getElementById('json-error').style.display='none'; document.getElementById('json-preview').style.display='none'; document.getElementById('json-success').style.display='none';
+  if(!raw){showJSONErr('Pega tu JSON primero.');return;}
+  let data; try{data=JSON.parse(raw);}catch(e){showJSONErr('JSON inválido. Verifica comillas y comas.');return;}
+  if(!data.tarjetas||!Array.isArray(data.tarjetas)){showJSONErr('Falta el campo "tarjetas".');return;}
+  if(!data.tema){showJSONErr('Falta el campo "tema".');return;}
+  pendingImport=data;
+  document.getElementById('preview-count').textContent=data.tarjetas.length+' tarjetas';
+  document.getElementById('preview-meta').innerHTML='<span style="background:var(--blue-dark);color:var(--blue);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:700;">'+data.tema+'</span><span style="background:var(--bg4);color:var(--text2);font-size:11px;padding:4px 10px;border-radius:20px;">'+(data.mazo||'Mazo activo')+'</span>'+(data.fuente?'<span style="background:var(--bg4);color:var(--text3);font-size:11px;padding:4px 10px;border-radius:20px;">'+data.fuente+'</span>':'');
+  const pc=document.getElementById('preview-cards'); pc.innerHTML='';
+  data.tarjetas.slice(0,3).forEach(t=>pc.appendChild(mkPreviewCard(t)));
+  if(data.tarjetas.length>3){const m=document.createElement('div');m.style.cssText='color:var(--text3);font-size:12px;text-align:center;padding:8px;';m.textContent='+ '+(data.tarjetas.length-3)+' más';pc.appendChild(m);}
+  document.getElementById('json-preview').style.display='block';
+}
+function showJSONErr(msg){document.getElementById('json-error-msg').textContent=msg;document.getElementById('json-error').style.display='flex';}
+function mkPreviewCard(t){const d=document.createElement('div');d.className='preview-card';const pSec=t.seccion||'Tarjeta';const pQ=t.pregunta||'';const pA=(t.respuesta||'').substring(0,100)+(t.respuesta&&t.respuesta.length>100?'...':'');d.innerHTML='<span class="preview-tag">'+pSec+'</span><div class="preview-q">'+pQ+'</div><div class="preview-a">'+pA+'</div>';return d;}
+function importJSON(){
+  if(!pendingImport) return;
+  saveToMazo(pendingImport);
+  document.getElementById('json-preview').style.display='none';
+  document.getElementById('json-success').style.display='flex';
+  document.getElementById('json-success-msg').textContent=pendingImport.tarjetas.length+' tarjetas de "'+pendingImport.tema+'" guardadas.';
+  document.getElementById('json-input').value=''; pendingImport=null; saveState();
+}
+function handleFile(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{try{const data=JSON.parse(e.target.result);if(!data.tarjetas||!data.tema){alert('JSON inválido.');return;}saveToMazo(data);alert(data.tarjetas.length+' tarjetas de "'+data.tema+'" importadas.');saveState();renderDashboard();}catch(e){alert('No se pudo leer el archivo.');}};
+  reader.readAsText(file); input.value='';
+}
+function saveToMazo(data){
+  const mazoKey=normalizeMazo(data.mazo)||state.rotacionActiva;
+  if(!state.mazos[mazoKey]) state.mazos[mazoKey]={};
+  if(!state.mazos[mazoKey][data.tema]) state.mazos[mazoKey][data.tema]=[];
+  data.tarjetas.forEach(t=>{ state.mazos[mazoKey][data.tema].push({id:'c_'+Date.now()+'_'+Math.random(),tema:data.tema,mazo:mazoKey,seccion:t.seccion||'',pregunta:t.pregunta||'',respuesta:t.respuesta||'',fuente:data.fuente||'',pagina:t.pagina||''}); });
+}
+function normalizeMazo(name){
+  if(!name) return null;
+  const n=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const map={'cirugia':'Cirugía general','cirugiag':'Cirugía general','ortopedia':'Ortopedia','oftalmologia':'Oftalmología','orl':'Otorrinolaringología','otorrino':'Otorrinolaringología','anestesia':'Anestesiología','anestesiologia':'Anestesiología','pediatria':'Pediatría','medicina':'Medicina interna','ginecologia':'Ginecología y obstetricia','oncologia':'Oncología','urologia':'Urología','reanimacion':'Reanimación / UCI','uci':'Reanimación / UCI'};
+  for(const k in map){if(n.includes(k)) return map[k];}
+  const match=state.rotaciones.find(r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(n));
+  return match||state.rotacionActiva;
+}
+
+// ── IMPORTAR DESDE ANKI (.apkg) ──
+let pendingAnkiImport=null;
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    if(document.querySelector('script[src="'+src+'"]')){ resolve(); return; }
+    const s=document.createElement('script');
+    s.src=src; s.onload=()=>resolve(); s.onerror=()=>reject(new Error('No se pudo cargar una librería necesaria. Revisa tu conexión e intenta de nuevo.'));
+    document.head.appendChild(s);
+  });
+}
+async function loadAnkiLibs(){
+  if(!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  if(!window.initSqlJs) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js');
+  if(!window.__fzstd) window.__fzstd=await import('https://cdn.jsdelivr.net/npm/fzstd@0.1.1/+esm');
+}
+function extractAnkiField(txt){
+  if(!txt) return {text:'', images:[]};
+  const images=[];
+  txt=txt.replace(/<img[^>]*src=["']([^"']+)["'][^>]*>/gi,(m,src)=>{ images.push(src); return ''; });
+  txt=txt.replace(/<br\s*\/?>/gi,'\n').replace(/<\/div>/gi,'\n').replace(/\[sound:[^\]]+\]/gi,'');
+  txt=txt.replace(/<[^>]+>/g,'');
+  const ta=document.createElement('textarea'); ta.innerHTML=txt; txt=ta.value;
+  txt=txt.replace(/\n{3,}/g,'\n\n').trim();
+  return {text:txt, images};
+}
+async function parseApkg(file){
+  await loadAnkiLibs();
+  const buf=await file.arrayBuffer();
+  const zip=await window.JSZip.loadAsync(buf);
+  let dbBytes;
+  if(zip.file('collection.anki21b')){
+    const compressed=await zip.file('collection.anki21b').async('uint8array');
+    dbBytes=window.__fzstd.decompress(compressed);
+  } else if(zip.file('collection.anki21')){
+    dbBytes=await zip.file('collection.anki21').async('uint8array');
+  } else if(zip.file('collection.anki2')){
+    dbBytes=await zip.file('collection.anki2').async('uint8array');
+  } else {
+    throw new Error('No se encontró la base de datos dentro del archivo. ¿Es un .apkg válido?');
+  }
+
+  let mediaMap={};
+  if(zip.file('media')){
+    try{ mediaMap=JSON.parse(await zip.file('media').async('string')); }catch(e){}
+  }
+  const filenameToIndex={};
+  Object.keys(mediaMap).forEach(idx=>{ filenameToIndex[mediaMap[idx]]=idx; });
+  const importedImageCache={};
+  async function resolveAnkiImage(filename){
+    if(importedImageCache[filename]!==undefined) return importedImageCache[filename];
+    const idx=filenameToIndex[filename];
+    if(idx===undefined){ importedImageCache[filename]=null; return null; }
+    const zipEntry=zip.file(String(idx));
+    if(!zipEntry){ importedImageCache[filename]=null; return null; }
+    try{
+      const blob=await zipEntry.async('blob');
+      const id=await storeImage(blob);
+      importedImageCache[filename]=id;
+      return id;
+    }catch(e){ importedImageCache[filename]=null; return null; }
+  }
+
+  const SQL=await window.initSqlJs({ locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/'+f });
+  const db=new SQL.Database(dbBytes);
+
+  const hasNewSchema=db.exec("select name from sqlite_master where type='table' and name='notetypes'").length>0;
+  const notetypeName={}, notetypeFieldCount={}, deckName={};
+  if(hasNewSchema){
+    const nt=db.exec('select id,name from notetypes'); if(nt[0]) nt[0].values.forEach(r=>{notetypeName[r[0]]=r[1];});
+    const f=db.exec('select ntid,count(*) from fields group by ntid'); if(f[0]) f[0].values.forEach(r=>{notetypeFieldCount[r[0]]=r[1];});
+    const dk=db.exec('select id,name from decks'); if(dk[0]) dk[0].values.forEach(r=>{deckName[r[0]]=r[1];});
+  } else {
+    const colRes=db.exec('select models,decks from col');
+    if(colRes[0]){
+      const [modelsJson,decksJson]=colRes[0].values[0];
+      const models=JSON.parse(modelsJson);
+      Object.values(models).forEach(m=>{ notetypeName[m.id]=m.name; notetypeFieldCount[m.id]=(m.flds||[]).length; });
+      const decksObj=JSON.parse(decksJson);
+      Object.values(decksObj).forEach(d=>{ deckName[d.id]=d.name; });
+    }
+  }
+  const noteDeck={};
+  const cardsRes=db.exec('select nid,did from cards');
+  if(cardsRes[0]) cardsRes[0].values.forEach(r=>{ if(!(r[0] in noteDeck)) noteDeck[r[0]]=r[1]; });
+
+  const notesRes=db.exec('select id,mid,flds from notes');
+  const rows=notesRes[0]?notesRes[0].values:[];
+
+  function splitDeckPath(fullName){
+    const parts=(fullName||'Importado de Anki').split('::').map(s=>s.trim()).filter(Boolean);
+    if(parts.length===0) return {top:'Importado de Anki', tema:'General'};
+    if(parts.length===1) return {top:parts[0], tema:parts[0]};
+    return {top:parts[0], tema:parts.slice(1).join(' - ')};
+  }
+
+  const groups={};
+  for(const [id,mid,flds] of rows){
+    const ntName=(notetypeName[mid]||'').toLowerCase();
+    const fcount=notetypeFieldCount[mid]||0;
+    const {top,tema}=splitDeckPath(deckName[noteDeck[id]]);
+    if(!groups[top]) groups[top]={temas:{}};
+    if(!groups[top].temas[tema]) groups[top].temas[tema]={tarjetas:[],skipped:0};
+    const bucket=groups[top].temas[tema];
+    if(fcount<2 || ntName.includes('cloze') || ntName.includes('oclusi') || ntName.includes('occlusion')){
+      bucket.skipped++; continue;
+    }
+    const parts=flds.split('\x1f');
+    const fFront=extractAnkiField(parts[0]||'');
+    const fBack=extractAnkiField(parts[1]||'');
+    if(!fFront.text && !fBack.text && fFront.images.length===0 && fBack.images.length===0){ bucket.skipped++; continue; }
+    const imagenesPregunta=[];
+    for(const fn of fFront.images){ const iid=await resolveAnkiImage(fn); if(iid) imagenesPregunta.push(iid); }
+    const imagenesRespuesta=[];
+    for(const fn of fBack.images){ const iid=await resolveAnkiImage(fn); if(iid) imagenesRespuesta.push(iid); }
+    bucket.tarjetas.push({seccion:'',pregunta:fFront.text,respuesta:fBack.text,imagenesPregunta,imagenesRespuesta});
+  }
+  db.close();
+  return groups;
+}
+async function handleApkgFile(input){
+  const file=input.files[0]; if(!file) return;
+  input.value='';
+  document.getElementById('anki-error').style.display='none';
+  document.getElementById('anki-preview').style.display='none';
+  document.getElementById('anki-success').style.display='none';
+  document.getElementById('anki-loading').style.display='block';
+  goTo('anki');
+  try{
+    const byDeck=await parseApkg(file);
+    document.getElementById('anki-loading').style.display='none';
+    renderAnkiPreview(byDeck);
+  }catch(err){
+    document.getElementById('anki-loading').style.display='none';
+    document.getElementById('anki-error-msg').textContent=err.message||'No se pudo leer el archivo.';
+    document.getElementById('anki-error').style.display='flex';
+  }
+}
+function renderAnkiPreview(groups){
+  pendingAnkiImport=groups;
+  const wrap=document.getElementById('anki-preview');
+  wrap.innerHTML='';
+  const tops=Object.keys(groups);
+  let totalCards=0, totalSkipped=0;
+  tops.forEach(top=>{
+    Object.values(groups[top].temas).forEach(info=>{ totalCards+=info.tarjetas.length; totalSkipped+=info.skipped; });
+  });
+  if(totalCards===0){
+    wrap.innerHTML='<div style="text-align:center;padding:30px 20px;"><i class="ti ti-mood-sad" style="font-size:40px;color:var(--blue-dim);margin-bottom:12px;display:block;"></i><div style="color:var(--text2);font-size:14px;font-weight:600;margin-bottom:6px;">No se encontraron tarjetas convertibles</div><div style="color:var(--text3);font-size:12px;line-height:1.6;">'+(totalSkipped>0?totalSkipped+' tarjeta'+(totalSkipped!==1?'s':'')+' usan un formato que MiniDoctors no soporta aún (imágenes, oclusión, cloze).':'El archivo no tiene notas.')+'</div></div>';
+    wrap.style.display='block';
+    return;
+  }
+  const head=document.createElement('div');
+  head.style.cssText='margin-bottom:12px;';
+  head.innerHTML='<div class="section-label" style="margin-bottom:8px;">Vista previa</div><div style="background:var(--bg3);border-radius:var(--radius);padding:12px 14px;"><div style="color:var(--text2);font-size:13px;">Se importarán <b style="color:var(--blue);">'+totalCards+'</b> tarjeta'+(totalCards!==1?'s':'')+' en '+tops.length+' mazo'+(tops.length!==1?'s':'')+'.</div>'+(totalSkipped>0?'<div style="color:var(--amber);font-size:12px;margin-top:4px;">'+totalSkipped+' tarjeta'+(totalSkipped!==1?'s':'')+' omitida'+(totalSkipped!==1?'s':'')+' (imágenes, oclusión o cloze — no soportadas).</div>':'')+'</div>';
+  wrap.appendChild(head);
+
+  tops.forEach((top,gi)=>{
+    const temas=groups[top].temas;
+    const temaNames=Object.keys(temas).filter(t=>temas[t].tarjetas.length>0);
+    if(temaNames.length===0) return;
+    const groupCount=temaNames.reduce((a,t)=>a+temas[t].tarjetas.length,0);
+    const label=top==='Default'?'Importado de Anki':top;
+    const card=document.createElement('div');
+    card.style.cssText='background:var(--bg3);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;';
+    const matchIdx=state.rotaciones.findIndex(r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')===label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+    let opts='<option value="__new__"'+(matchIdx<0?' selected':'')+'>+ Crear mazo nuevo: "'+label+'"</option>';
+    state.rotaciones.forEach(r=>{ opts+='<option value="'+r.replace(/"/g,'&quot;')+'"'+(matchIdx>=0&&state.rotaciones[matchIdx]===r?' selected':'')+'>'+r+'</option>'; });
+    card.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><i class="ti ti-folder" style="color:var(--blue);font-size:16px;"></i><div style="color:var(--text2);font-size:13px;font-weight:600;">'+label+'</div><span style="color:var(--text3);font-size:11px;margin-left:auto;">'+groupCount+' tarjeta'+(groupCount!==1?'s':'')+'</span></div>'+
+      '<div style="color:var(--text3);font-size:11px;margin-bottom:8px;">'+temaNames.map(t=>t+' ('+temas[t].tarjetas.length+')').join(' · ')+'</div>'+
+      '<div class="input-label" style="margin-bottom:4px;">Importar a mazo</div>'+
+      '<select class="field" style="margin-bottom:0;" id="anki-group-select-'+gi+'" data-top="'+top.replace(/"/g,'&quot;')+'">'+opts+'</select>';
+    wrap.appendChild(card);
+  });
+
+  const btn=document.createElement('button');
+  btn.className='btn btn-blue';
+  btn.style.cssText='margin-top:6px;';
+  btn.innerHTML='<i class="ti ti-circle-check"></i> Importar tarjetas';
+  btn.addEventListener('click',confirmAnkiImport);
+  wrap.appendChild(btn);
+  wrap.style.display='block';
+}
+function confirmAnkiImport(){
+  if(!pendingAnkiImport) return;
+  const tops=Object.keys(pendingAnkiImport);
+  let total=0;
+  tops.forEach((top,gi)=>{
+    const select=document.getElementById('anki-group-select-'+gi);
+    if(!select) return;
+    let mazoKey=select.value;
+    if(mazoKey==='__new__'){
+      mazoKey=(top==='Default'?'Importado de Anki':top);
+      if(!state.rotaciones.includes(mazoKey)) state.rotaciones.push(mazoKey);
+    }
+    if(!state.mazos[mazoKey]) state.mazos[mazoKey]={};
+    const temas=pendingAnkiImport[top].temas;
+    Object.keys(temas).forEach(temaName=>{
+      const info=temas[temaName];
+      if(info.tarjetas.length===0) return;
+      if(!state.mazos[mazoKey][temaName]) state.mazos[mazoKey][temaName]=[];
+      info.tarjetas.forEach(t=>{ state.mazos[mazoKey][temaName].push({id:'c_'+Date.now()+'_'+Math.random(),tema:temaName,mazo:mazoKey,seccion:t.seccion||'',pregunta:t.pregunta||'',respuesta:t.respuesta||'',fuente:'Anki',pagina:'',imagenesPregunta:t.imagenesPregunta||[],imagenesRespuesta:t.imagenesRespuesta||[]}); });
+      total+=info.tarjetas.length;
+    });
+  });
+  saveState();
+  document.getElementById('anki-preview').style.display='none';
+  document.getElementById('anki-success-msg').textContent=total+' tarjeta'+(total!==1?'s':'')+' importadas.';
+  document.getElementById('anki-success').style.display='flex';
+  pendingAnkiImport=null;
+  renderDashboard();
+}
+
+// ── CONFIG ──
+function renderConfig(){
+  document.getElementById('config-rotacion').textContent=state.rotacionActiva;
+  document.querySelectorAll('#tema-picker .chip').forEach(el=>{ el.classList.toggle('chip-on', el.dataset.tema===state.config.tema); el.classList.toggle('chip-off', el.dataset.tema!==state.config.tema); });
+  const total=Object.values(state.mazos).reduce((a,m)=>a+Object.values(m).flat().length,0);
+  document.getElementById('export-count').textContent=total+' tarjetas en total';
+}
+
+// ── MODAL ROTACIÓN ──
+function openRotacionModal(){
+  const list=document.getElementById('rotacion-list'); list.innerHTML='';
+  state.rotaciones.forEach(r=>{
+    const isActive=r===state.rotacionActiva; const icon=getMazoIcon(r);
+    const div=document.createElement('div');
+    div.className='rotacion-opt'+(isActive?' selected':'');
+    div.dataset.rotacion=r;
+    const rBg = isActive ? 'var(--blue)' : 'var(--bg4)';
+    const rIconColor = isActive ? 'var(--on-blue)' : 'var(--text3)';
+    const rTitleColor = isActive ? 'var(--text)' : 'var(--text2)';
+    const rFontWeight = isActive ? '700' : '500';
+    const rCount = Object.values(state.mazos[r]||{}).flat().length;
+    div.innerHTML = '<div style="width:36px;height:36px;border-radius:10px;background:'+rBg+';display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti '+icon+'" style="font-size:18px;color:'+rIconColor+';"></i></div><div class="rotacion-select-area" style="flex:1;cursor:pointer;"><div style="color:'+rTitleColor+';font-size:13px;font-weight:'+rFontWeight+';">'+r+'</div><div style="color:var(--text3);font-size:11px;">'+rCount+' tarjetas</div></div><button class="action-btn" onclick="renameRotacion(this)"><i class="ti ti-edit action-edit"></i></button><button class="action-btn" onclick="deleteRotacion(this)"><i class="ti ti-trash action-delete"></i></button>';
+    div.querySelector('.rotacion-select-area').addEventListener('click', function(){ selectRotacion(r); });
+    list.appendChild(div);
+  });
+  document.getElementById('modal-rotacion').style.display='flex';
+}
+function selectRotacion(r){ state.rotacionActiva=r; document.getElementById('config-rotacion')&&(document.getElementById('config-rotacion').textContent=r); document.getElementById('modal-rotacion').style.display='none'; saveState(); renderDashboard(); }
+function deleteRotacion(el){ const r=el.closest('[data-rotacion]').dataset.rotacion; if(state.rotacionActiva===r){alert('No puedes eliminar la rotación activa. Cambia a otra primero.');return;} if(!confirm('¿Eliminar "'+r+'" y todas sus tarjetas?')) return; state.rotaciones=state.rotaciones.filter(x=>x!==r); delete state.mazos[r]; saveState(); openRotacionModal(); renderDashboard(); }
+function renameRotacion(el){
+  const oldName=el.closest('[data-rotacion]').dataset.rotacion;
+  const newName=(prompt('Nuevo nombre para "'+oldName+'":', oldName)||'').trim();
+  if(!newName || newName===oldName) return;
+  if(state.rotaciones.includes(newName)){ alert('Ya existe una rotación con ese nombre.'); return; }
+  state.rotaciones=state.rotaciones.map(x=>x===oldName?newName:x);
+  state.mazos[newName]=state.mazos[oldName]||{};
+  delete state.mazos[oldName];
+  Object.values(state.mazos[newName]).forEach(cards=>{ cards.forEach(c=>{ c.mazo=newName; }); });
+  if(state.rotacionActiva===oldName) state.rotacionActiva=newName;
+  if(currentMazo===oldName) currentMazo=newName;
+  saveState();
+  openRotacionModal();
+  renderDashboard();
+}
+function addCustomRotacion(){ const input=document.getElementById('custom-rotacion'); const name=input.value.trim(); if(!name) return; if(!state.rotaciones.includes(name)){state.rotaciones.push(name); if(!state.mazos[name]) state.mazos[name]={};} input.value=''; selectRotacion(name); }
+
+
+
+// ── EXPORTAR / INSTALAR ──
+function exportData(){
+  const data=JSON.stringify({mazos:state.mazos},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download='minidoctors_'+new Date().toISOString().split('T')[0]+'.json'; a.click(); URL.revokeObjectURL(url);
+}
+
+// ── EXPORTAR A ANKI (.apkg) ──
+function simpleHash32(str){
+  let h=0;
+  for(let i=0;i<str.length;i++){ h=(h*31 + str.charCodeAt(i))|0; }
+  return Math.abs(h);
+}
+function sanitizeDeckPart(s){ return (s||'Sin nombre').replace(/::/g,'-'); }
+// ── SELECTOR DE TEMAS PARA EXPORTAR A ANKI ──
+function openAnkiExportPicker(){
+  const list=document.getElementById('anki-picker-list');
+  list.innerHTML='';
+  let any=false;
+  Object.keys(state.mazos).forEach(mazo=>{
+    const temas=Object.keys(state.mazos[mazo]).filter(t=>state.mazos[mazo][t].length>0);
+    if(temas.length===0) return;
+    any=true;
+    const header=document.createElement('div');
+    header.style.cssText='color:var(--text3);font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin:10px 0 6px;';
+    header.textContent=mazo;
+    list.appendChild(header);
+    const box=document.createElement('div');
+    box.className='row-list';
+    box.style.cssText='margin-bottom:4px;';
+    temas.forEach(tema=>{
+      const count=state.mazos[mazo][tema].length;
+      const row=document.createElement('div');
+      row.className='row-item';
+      row.style.cssText='cursor:pointer;';
+      row.innerHTML='<div class="row-left"><div class="row-title">'+tema+'</div><div class="row-sub">'+count+' tarjeta'+(count!==1?'s':'')+'</div></div>';
+      const check=document.createElement('div');
+      check.className='toggle on';
+      check.dataset.mazo=mazo; check.dataset.tema=tema;
+      row.appendChild(check);
+      row.addEventListener('click',()=>check.classList.toggle('on'));
+      box.appendChild(row);
+    });
+    list.appendChild(box);
+  });
+  if(!any){
+    list.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px;">No tienes tarjetas todavía.</div>';
+  }
+  document.getElementById('modal-anki-picker').style.display='flex';
+}
+function toggleAnkiPickerAll(){
+  const checks=document.querySelectorAll('#anki-picker-list .toggle');
+  const allOn=Array.from(checks).every(c=>c.classList.contains('on'));
+  checks.forEach(c=>c.classList.toggle('on', !allOn));
+  document.getElementById('anki-picker-toggle-all').textContent=allOn?'Seleccionar todo':'Deseleccionar todo';
+}
+async function exportSelectedFromPicker(){
+  const checks=document.querySelectorAll('#anki-picker-list .toggle.on');
+  if(checks.length===0){ alert('Selecciona al menos un tema.'); return; }
+  const filter=Array.from(checks).map(c=>({mazo:c.dataset.mazo, tema:c.dataset.tema}));
+  await exportToAnki(filter, 'anki-picker-export-btn');
+  document.getElementById('modal-anki-picker').style.display='none';
+}
+
+async function exportToAnki(filter, btnId){
+  const allCards=[];
+  Object.keys(state.mazos).forEach(mazo=>{
+    Object.keys(state.mazos[mazo]).forEach(tema=>{
+      if(filter && !filter.some(f=>f.mazo===mazo && f.tema===tema)) return;
+      state.mazos[mazo][tema].forEach(c=>{ allCards.push(c); });
+    });
+  });
+  if(allCards.length===0){ alert('No hay tarjetas para exportar en lo seleccionado.'); return; }
+
+  const btnEl=document.getElementById(btnId||'export-anki-btn');
+  const origHtml=btnEl?btnEl.innerHTML:null;
+  if(btnEl){ btnEl.innerHTML='<div class="spinner" style="margin:6px auto;"></div>'; btnEl.style.pointerEvents='none'; }
+
+  try{
+    await loadAnkiLibs();
+    const SQL=await window.initSqlJs({ locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/'+f });
+    const db=new SQL.Database();
+
+    db.run('CREATE TABLE col (id integer primary key, crt integer not null, mod integer not null, scm integer not null, ver integer not null, dty integer not null, usn integer not null, ls integer not null, conf text not null, models text not null, decks text not null, dconf text not null, tags text not null);');
+    db.run('CREATE TABLE notes (id integer primary key, guid text not null, mid integer not null, mod integer not null, usn integer not null, tags text not null, flds text not null, sfld text not null, csum integer not null, flags integer not null, data text not null);');
+    db.run('CREATE TABLE cards (id integer primary key, nid integer not null, did integer not null, ord integer not null, mod integer not null, usn integer not null, type integer not null, queue integer not null, due integer not null, ivl integer not null, factor integer not null, reps integer not null, lapses integer not null, left integer not null, odue integer not null, odid integer not null, flags integer not null, data text not null);');
+    db.run('CREATE TABLE revlog (id integer primary key, cid integer not null, usn integer not null, ease integer not null, ivl integer not null, lastIvl integer not null, factor integer not null, time integer not null, type integer not null);');
+    db.run('CREATE TABLE graves (usn integer not null, oid integer not null, type integer not null);');
+    db.run('CREATE INDEX ix_notes_usn on notes (usn);');
+    db.run('CREATE INDEX ix_cards_usn on cards (usn);');
+    db.run('CREATE INDEX ix_revlog_usn on revlog (usn);');
+    db.run('CREATE INDEX ix_cards_nid on cards (nid);');
+    db.run('CREATE INDEX ix_cards_sched on cards (did, queue, due);');
+    db.run('CREATE INDEX ix_revlog_cid on revlog (cid);');
+    db.run('CREATE INDEX ix_notes_csum on notes (csum);');
+
+    const now=Date.now();
+    const nowSec=Math.floor(now/1000);
+    const modelId=now+1;
+    const zipMediaBuffers={};
+    const mediaFiles={};
+    let mediaCounter=0;
+
+    async function embedImages(text, ids){
+      if(!ids||!ids.length) return text||'';
+      let imgHtml='';
+      for(const imgId of ids){
+        const blob=await getImageBlob(imgId);
+        if(!blob) continue;
+        const idx=String(mediaCounter++);
+        const filename='md_'+idx+'.jpg';
+        mediaFiles[idx]=filename;
+        zipMediaBuffers[idx]=await blob.arrayBuffer();
+        imgHtml+='<br><img src="'+filename+'">';
+      }
+      return (text||'')+imgHtml;
+    }
+
+    const decks={ "1":{id:1,mod:nowSec,name:'Default',usn:-1,lrnToday:[0,0],revToday:[0,0],newToday:[0,0],timeToday:[0,0],collapsed:true,browserCollapsed:true,desc:'',dyn:0,conf:1,extendNew:10,extendRev:50} };
+    const deckIdFor={};
+    let deckIdCounter=now+1000;
+    function getDeckId(mazo,tema){
+      const key=sanitizeDeckPart(mazo)+'::'+sanitizeDeckPart(tema);
+      if(deckIdFor[key]) return deckIdFor[key];
+      const id=deckIdCounter++;
+      decks[String(id)]={id,mod:nowSec,name:key,usn:-1,lrnToday:[0,0],revToday:[0,0],newToday:[0,0],timeToday:[0,0],collapsed:true,browserCollapsed:true,desc:'',dyn:0,conf:1,extendNew:10,extendRev:50};
+      deckIdFor[key]=id;
+      return id;
+    }
+
+    const models={};
+    models[String(modelId)]={
+      id:modelId, name:'MiniDoctors Basic', type:0, mod:nowSec, usn:-1, sortf:0, did:1,
+      tmpls:[{name:'Tarjeta 1', ord:0, qfmt:'{{Pregunta}}', afmt:'{{FrontSide}}<hr id=answer>{{Respuesta}}', did:null, bafmt:'', bqfmt:'', bfont:'', bsize:0}],
+      flds:[{name:'Pregunta', ord:0, sticky:false, rtl:false, font:'Arial', size:20, media:[]},{name:'Respuesta', ord:1, sticky:false, rtl:false, font:'Arial', size:20, media:[]}],
+      css:'.card { font-family: arial; font-size: 20px; text-align: center; color: black; background-color: white; } img { max-width: 100%; }',
+      latexPre:'\\documentclass[12pt]{article}\\special{papersize=3in,5in}\\usepackage[utf8]{inputenc}\\usepackage{amssymb,amsmath}\\pagestyle{empty}\\setlength{\\parindent}{0in}\\begin{document}',
+      latexPost:'\\end{document}',
+      req:[[0,'any',[0]]]
+    };
+
+    let noteId=now, cardId=now+1, dueCounter=1;
+    for(const c of allCards){
+      const pregunta=await embedImages(c.pregunta, c.imagenesPregunta);
+      const respuesta=await embedImages(c.respuesta, c.imagenesRespuesta);
+      const flds=pregunta+'\x1f'+respuesta;
+      const sfld=(c.pregunta||'').replace(/<[^>]+>/g,'').slice(0,200);
+      const csum=simpleHash32(sfld);
+      const guid=Math.random().toString(36).slice(2,12);
+      const did=getDeckId(c.mazo||'MiniDoctors', c.tema||'General');
+      db.run('insert into notes values (?,?,?,?,?,?,?,?,?,?,?)', [noteId,guid,modelId,nowSec,-1,c.seccion||'',flds,sfld,csum,0,'']);
+      db.run('insert into cards values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [cardId,noteId,did,0,nowSec,-1,0,0,dueCounter++,0,0,0,0,0,0,0,0,'']);
+      noteId++; cardId++;
+    }
+
+    const conf={ curDeck:1, nextPos:1, estTimes:true, activeDecks:[1], sortType:'noteFld', timeLim:0, sortBackwards:false, addToCur:true, curModel:String(modelId), newBury:true, newSpread:0, dueCounts:true, collapseTime:1200 };
+    const dconf={ "1":{ id:1, mod:0, name:'Default', usn:0, maxTaken:60, autoplay:true, timer:0, replayq:true, new:{bury:true,delays:[1,10],initialFactor:2500,ints:[1,4,7],order:1,perDay:20}, rev:{bury:true,ease4:1.3,ivlFct:1,maxIvl:36500,perDay:200,hardFactor:1.2}, lapse:{delays:[10],leechAction:1,leechFails:8,minInt:1,mult:0}, dyn:false } };
+    db.run('insert into col values (?,?,?,?,?,?,?,?,?,?,?,?,?)', [1,nowSec,now,now,11,0,0,0,JSON.stringify(conf),JSON.stringify(models),JSON.stringify(decks),JSON.stringify(dconf),'{}']);
+
+    const dbBytes=db.export();
+    db.close();
+
+    const zip=new window.JSZip();
+    zip.file('collection.anki2', dbBytes);
+    Object.keys(zipMediaBuffers).forEach(idx=>{ zip.file(idx, zipMediaBuffers[idx]); });
+    zip.file('media', JSON.stringify(mediaFiles));
+
+    const blob=await zip.generateAsync({type:'blob'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='minidoctors_'+new Date().toISOString().split('T')[0]+'.apkg'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }catch(err){
+    alert('No se pudo generar el archivo: '+(err.message||'Error desconocido.'));
+  }finally{
+    if(btnEl){ btnEl.innerHTML=origHtml; btnEl.style.pointerEvents=''; }
+  }
+}
+
+function clearAllData(){ if(confirm('¿Borrar TODOS los datos? Irreversible.')){ idbClearAll().finally(()=>location.reload()); } }
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+function triggerInstall(){ if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;});}else alert('Android: Chrome → 3 puntos → "Agregar a pantalla de inicio"\niPhone: Safari → Compartir → "Agregar a inicio"'); }
+if('serviceWorker' in navigator){const b=new Blob([`const C='md-v2';self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim();});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).then(res=>{const clone=res.clone();caches.open(C).then(c=>c.put(e.request,clone));return res;}).catch(()=>caches.match(e.request)));});`],{type:'application/javascript'});navigator.serviceWorker.register(URL.createObjectURL(b)).catch(()=>{});}
+
+// ── INIT ──
+(async function init(){
+  await loadState();
+  checkAuth();
+})();
+</script>
+</body>
+</html>
